@@ -185,7 +185,14 @@ const sections: LegalSection[] = [
             identificadores de clique e navegador, endereço IP, dados técnicos
             do dispositivo e versões criptográficas irreversíveis do contato
             informado voluntariamente. A recusa não impede baixar materiais,
-            pedir contato ou criar uma conta.
+            pedir contato ou criar uma conta. Quando você começa uma conversa
+            com a Flowo no WhatsApp a partir de um anúncio da Meta, informamos
+            à Meta, para medir o resultado desse anúncio, o código do clique
+            que a própria Meta envia e a etapa alcançada (conversa iniciada,
+            interesse confirmado, link de pagamento criado ou contratação, com
+            o valor do plano). Esse envio não inclui nome, telefone, e-mail nem
+            o conteúdo das mensagens e não depende dos cookies do site. Ele
+            para quando você responde SAIR.
           </li>
           <li>
             <strong>YCloud:</strong> provedora técnica e suboperadora utilizada
