@@ -20,7 +20,7 @@ const nbsp = (text: string) => text.replaceAll(" ", " ");
 describe("pricing card with a promotion", () => {
   it("crosses out the catalogue price with an accessible reading", () => {
     const markup = nbsp(renderToStaticMarkup(<PricingCard plan={solo} cycle="monthly" />));
-    expect(markup).toMatch(/<s [^>]*>.*De R\$ 379.*preço normal R\$ 379.*<\/s>/);
+    expect(markup).toMatch(/De <s>R\$ 379<\/s>.*preço normal R\$ 379/);
     expect(markup).toContain("Promoção de lançamento");
     expect(markup).toContain("preço promocional");
     expect(markup).toContain(">197<");
@@ -29,7 +29,7 @@ describe("pricing card with a promotion", () => {
 
   it("uses the per month annual equivalents on the yearly cycle", () => {
     const markup = nbsp(renderToStaticMarkup(<PricingCard plan={solo} cycle="yearly" />));
-    expect(markup).toContain("De R$ 316");
+    expect(markup).toContain("De <s>R$ 316</s>");
     expect(markup).toContain(">164<");
     expect(markup).toContain("R$ 1.970 faturados uma vez ao ano");
   });

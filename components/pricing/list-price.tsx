@@ -11,10 +11,12 @@ interface ListPriceProps {
 export function ListPrice({ amount, className }: ListPriceProps) {
   const formatted = formatBRL(amount);
   return (
-    <s className={cn("text-muted-ink", className)}>
-      <span aria-hidden="true">De {formatted}</span>
+    <span className={cn("text-muted-ink", className)}>
+      <span aria-hidden="true">
+        De <s>{formatted}</s>
+      </span>
       <span className="sr-only">preço normal {formatted}</span>
-    </s>
+    </span>
   );
 }
 
