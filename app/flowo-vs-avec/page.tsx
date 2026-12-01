@@ -1,5 +1,6 @@
 import { CompetitorComparisonPage } from "@/components/marketing/competitor-comparison-page";
 import { getCompetitorComparison } from "@/data/competitor-comparisons";
+import { getLivePlans } from "@/lib/live-pricing";
 import { buildMetadata } from "@/lib/seo";
 
 const comparison = getCompetitorComparison("avec");
@@ -13,6 +14,7 @@ export const metadata = buildMetadata({
   modifiedTime: "2026-07-31",
 });
 
-export default function FlowoVsAvecPage() {
-  return <CompetitorComparisonPage comparison={comparison} />;
+export default async function FlowoVsAvecPage() {
+  const liveComparison = getCompetitorComparison("avec", await getLivePlans());
+  return <CompetitorComparisonPage comparison={liveComparison} />;
 }

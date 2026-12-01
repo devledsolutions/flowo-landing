@@ -6,11 +6,13 @@ import { cn } from "@/lib/utils";
 import {
   ANNUAL_DISCOUNT_LABEL,
   formatBRL,
+  planListPriceForCycle,
   planPriceForCycle,
   type BillingCycle,
   type Plan,
 } from "@/data/pricing-data";
 import { buildSignupUrl } from "@/components/cta-links";
+import { ListPrice, PromotionBadge } from "@/components/pricing/list-price";
 import { TrackedLink } from "@/components/analytics/tracked-link";
 export const ENTERPRISE_EXPERIMENT_KEY = "enterprise-value-proposition-v1";
 
@@ -26,6 +28,7 @@ const CTA_BASE =
 export function PricingCard({ plan, cycle, experimentVariant }: PricingCardProps) {
   const isPopular = Boolean(plan.isPopular);
   const price = plan.salesLed ? null : planPriceForCycle(plan, cycle);
+  const listPrice = planListPriceForCycle(plan, cycle);
   const signupUrl = plan.salesLed
     ? null
     : buildSignupUrl({
@@ -68,7 +71,17 @@ export function PricingCard({ plan, cycle, experimentVariant }: PricingCardProps
         </>
       ) : (
         <>
-          <p className="mt-7 flex items-baseline gap-1.5" aria-live="polite">
+          {listPrice !== null && !plan.salesLed && plan.promotion && (
+            <p className="mt-7 flex flex-wrap items-center gap-2">
+              <ListPrice amount={listPrice} className="text-sm" />
+              <PromotionBadge label={plan.promotion.label} />
+            </p>
+          )}
+          <p
+            className={cn("flex items-baseline gap-1.5", listPrice !== null ? "mt-2" : "mt-7")}
+            aria-live="polite"
+          >
+            {listPrice !== null && <span className="sr-only">preço promocional </span>}
             <span className="text-sm font-medium text-muted-ink">R$</span>
             <span className="text-[2.75rem] font-bold leading-none tracking-tight text-ink tabular-nums">
               {price?.toLocaleString("pt-BR")}

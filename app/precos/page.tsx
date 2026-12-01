@@ -6,37 +6,59 @@ import { FeatureComparisonTable } from "@/components/pricing/feature-comparison-
 import { FeaturedResource } from "@/components/pricing/featured-resource";
 import { PricingCTA } from "@/components/pricing/pricing-cta";
 import { OptionalCapabilities } from "@/components/pricing/optional-capabilities";
-import { featuredResources, formatBRL, getPlan, hasPublishedPrice, PRICING } from "@/data/pricing-data";
+import {
+  featuredResources,
+  findPlan,
+  formatBRL,
+  hasPublishedPrice,
+  PRICING,
+  type Plan,
+  type PublishedPricePlan,
+} from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
+import type { Metadata } from "next";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
-const solo = getPlan("solo");
-const equipe = getPlan("equipe");
+function metaPrice(plan: PublishedPricePlan): string {
+  return plan.promotion
+    ? `de ${formatBRL(plan.promotion.list.monthly)} por ${formatBRL(plan.monthly)}`
+    : formatBRL(plan.monthly);
+}
 
-export const metadata = buildMetadata({
-  title: "Planos e Preços para Barbearias",
-  description: `Planos para barbearias: Solo ${formatBRL(solo.monthly)}/mês, Equipe ${formatBRL(equipe.monthly)}/mês e Empresarial sob consulta. A Flowo atende no WhatsApp e marca na agenda. Pagamento pela Flowo é opcional. Sem fidelidade.`,
-  path: "/precos",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const plans = await getLivePlans();
+  const solo = findPlan(plans, "solo");
+  const equipe = findPlan(plans, "equipe");
+  return buildMetadata({
+    title: "Planos e Preços para Barbearias",
+    description: `Planos para barbearias: Solo ${metaPrice(solo)}/mês, Equipe ${metaPrice(equipe)}/mês e Empresarial sob consulta. A Flowo atende no WhatsApp e marca na agenda. Pagamento pela Flowo é opcional. Sem fidelidade.`,
+    path: "/precos",
+  });
+}
 
-const pricingJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Flowo",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  inLanguage: "pt-BR",
-  offers: PRICING.plans.filter(hasPublishedPrice).map((plan) => ({
-    "@type": "Offer",
-    name: `Plano ${plan.name}`,
-    price: String(plan.monthly),
-    priceCurrency: PRICING.currency,
-    priceValidUntil: PRICING.priceValidUntil,
-    availability: "https://schema.org/InStock",
-    url: absoluteUrl("/precos"),
-  })),
-};
+function buildPricingJsonLd(plans: readonly Plan[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Flowo",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    inLanguage: "pt-BR",
+    offers: plans.filter(hasPublishedPrice).map((plan) => ({
+      "@type": "Offer",
+      name: `Plano ${plan.name}`,
+      price: String(plan.monthly),
+      priceCurrency: PRICING.currency,
+      priceValidUntil: PRICING.priceValidUntil,
+      availability: "https://schema.org/InStock",
+      url: absoluteUrl("/precos"),
+    })),
+  };
+}
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const plans = await getLivePlans();
+  const pricingJsonLd = buildPricingJsonLd(plans);
   return (
     <>
       <script
@@ -47,13 +69,13 @@ export default function PricingPage() {
       <main id="main-content" className="pt-24">
         <section className="section-normal">
           <div className="container-page">
-            <PricingSection showHeader showTrustSignals />
+            <PricingSection showHeader showTrustSignals plans={plans} />
           </div>
         </section>
 
         <section className="section-tight">
           <div className="container-page">
-            <FeatureComparisonTable />
+            <FeatureComparisonTable plans={plans} />
           </div>
         </section>
 

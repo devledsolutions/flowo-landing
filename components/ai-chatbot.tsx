@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageCircle, X } from "lucide-react";
-import { formatBRL, getPlan } from "@/data/pricing-data";
+import { findPlan, formatBRL, PLANS, type Plan, type PublishedPricePlan } from "@/data/pricing-data";
 import { SIGNUP_URL } from "@/components/cta-links";
 import { PUBLIC_ENVIRONMENT } from "@/lib/environment";
 
@@ -13,17 +13,22 @@ interface HelpEntry {
   answer: React.ReactNode;
 }
 
-const solo = getPlan("solo");
-const equipe = getPlan("equipe");
+function priceAnswer(plan: PublishedPricePlan) {
+  return plan.promotion
+    ? `${plan.name} de ${formatBRL(plan.promotion.list.monthly)} por ${formatBRL(plan.monthly)}/mês (${plan.promotion.label})`
+    : `${plan.name} ${formatBRL(plan.monthly)}/mês`;
+}
 
-const helpEntries: HelpEntry[] = [
+function buildHelpEntries(plans: readonly Plan[]): HelpEntry[] {
+  const solo = findPlan(plans, "solo");
+  const equipe = findPlan(plans, "equipe");
+  return [
   {
     id: "preco",
     question: "Quanto custa?",
     answer: (
       <>
-        Solo {formatBRL(solo.monthly)}/mês e Equipe {formatBRL(equipe.monthly)}
-        /mês. O Empresarial é sob consulta, com proposta e implantação
+        {priceAnswer(solo)} e {priceAnswer(equipe)}. O Empresarial é sob consulta, com proposta e implantação
         acompanhadas. No plano anual dos planos públicos você paga o equivalente
         a 10 meses, com 2 meses grátis.{" "}
         <Link
@@ -77,7 +82,8 @@ const helpEntries: HelpEntry[] = [
       </>
     ),
   },
-];
+  ];
+}
 
 interface Message {
   key: string;
@@ -85,7 +91,8 @@ interface Message {
   content: React.ReactNode;
 }
 
-export default function AIChatbot() {
+export default function AIChatbot({ plans = PLANS }: { plans?: readonly Plan[] }) {
+  const helpEntries = buildHelpEntries(plans);
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [asked, setAsked] = useState<string[]>([]);

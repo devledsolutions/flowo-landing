@@ -7,7 +7,8 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { formatBRL, getPlan, hasPublishedPrice, type PlanId } from "@/data/pricing-data";
+import { ListPrice } from "@/components/pricing/list-price";
+import { findPlan, formatBRL, hasPublishedPrice, PLANS, type Plan, type PlanId } from "@/data/pricing-data";
 
 interface Scenario {
   planId: PlanId;
@@ -46,7 +47,7 @@ const scenarios: readonly Scenario[] = [
   },
 ];
 
-export default function IndustryExamples() {
+export default function IndustryExamples({ plans = PLANS }: { plans?: readonly Plan[] }) {
   return (
     <section className="section-normal bg-cream">
       <div className="container-page">
@@ -62,7 +63,7 @@ export default function IndustryExamples() {
 
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {scenarios.map((scenario) => {
-            const plan = getPlan(scenario.planId);
+            const plan = findPlan(plans, scenario.planId);
             const highlighted = Boolean(plan.isPopular);
             return (
               <article
@@ -103,9 +104,19 @@ export default function IndustryExamples() {
                 <p className="mt-auto pt-7 text-label text-muted-ink">
                   Plano {plan.name} ·{" "}
                   <span className="font-semibold tabular-nums text-ink">
-                    {hasPublishedPrice(plan)
-                      ? `${formatBRL(plan.monthly)}/mês`
-                      : plan.consultationLabel}
+                    {hasPublishedPrice(plan) ? (
+                      <>
+                        {plan.promotion && (
+                          <>
+                            <ListPrice amount={plan.promotion.list.monthly} className="font-normal" />{" "}
+                            <span className="sr-only">preço promocional </span>
+                          </>
+                        )}
+                        {`${formatBRL(plan.monthly)}/mês`}
+                      </>
+                    ) : (
+                      plan.consultationLabel
+                    )}
                   </span>
                 </p>
               </article>

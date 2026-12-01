@@ -19,7 +19,8 @@ import {
   COMPARISON_LAST_VERIFIED_LABEL,
   COMPETITOR_COMPARISONS,
 } from "@/data/competitor-comparisons";
-import { formatBRL, getPlan } from "@/data/pricing-data";
+import { findPlan, formatBRL } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import { absoluteUrl, buildMetadata, SITE_URL } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -51,8 +52,6 @@ const criteria = [
     flowo: "Atendimento, comanda e registro conectados",
   },
 ] as const;
-
-const soloPrice = formatBRL(getPlan("solo").monthly);
 
 const manualComparisons = [
   {
@@ -101,7 +100,8 @@ const decisionPaths = [
   },
 ] as const;
 
-const hubFaq = [
+function buildHubFaq(soloPrice: string) {
+  return [
   {
     question: "Qual é o melhor sistema para barbearia?",
     answer:
@@ -110,7 +110,7 @@ const hubFaq = [
   {
     question: "O Flowo é mais barato que Trinks, AppBarber ou Barbeiro.app?",
     answer:
-      `Não necessariamente. A Flowo começa em ${soloPrice}/mês e já inclui o atendimento no WhatsApp ligado à agenda. Alguns concorrentes têm plano de entrada mais barato, mas cobram módulos à parte. Compare o pacote completo que a sua rotina precisa.`,
+      `Não necessariamente. A Flowo começa em ${soloPrice} e já inclui o atendimento no WhatsApp ligado à agenda. Alguns concorrentes têm plano de entrada mais barato, mas cobram módulos à parte. Compare o pacote completo que a sua rotina precisa.`,
   },
   {
     question: "Como as comparações foram feitas?",
@@ -118,8 +118,9 @@ const hubFaq = [
       `Lemos as páginas oficiais de cada concorrente e anotamos a data e o que cada página cobre. Última conferência: ${COMPARISON_LAST_VERIFIED_LABEL}. Separamos o que vem incluído do que é cobrado à parte. Não usamos avaliações anônimas.`,
   },
 ] as const;
+}
 
-function ComparisonHubSchema() {
+function ComparisonHubSchema({ hubFaq }: { hubFaq: ReturnType<typeof buildHubFaq> }) {
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -232,13 +233,19 @@ function DecisionWindow() {
   );
 }
 
-export default function ComparePage() {
+export default async function ComparePage() {
+  const solo = findPlan(await getLivePlans(), "solo");
+  const hubFaq = buildHubFaq(
+    solo.promotion
+      ? `${formatBRL(solo.monthly)}/mês (preço normal ${formatBRL(solo.promotion.list.monthly)})`
+      : `${formatBRL(solo.monthly)}/mês`,
+  );
   const firstColumn = COMPETITOR_COMPARISONS.slice(0, 4);
   const secondColumn = COMPETITOR_COMPARISONS.slice(4);
 
   return (
     <>
-      <ComparisonHubSchema />
+      <ComparisonHubSchema hubFaq={hubFaq} />
       <Navbar />
       <main id="main-content">
         <section className="pb-section-normal pt-28 md:pt-32">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PLANS, type BillingCycle } from "@/data/pricing-data";
+import { PLANS, type BillingCycle, type Plan } from "@/data/pricing-data";
 import { ENTERPRISE_EXPERIMENT_KEY, PricingCard } from "./pricing-card";
 import { PricingHeader } from "./pricing-header";
 import { PricingToggle } from "./pricing-toggle";
@@ -14,6 +14,8 @@ interface PricingSectionProps {
   /** Renders the /precos page header (the route's single h1). */
   showHeader?: boolean;
   showTrustSignals?: boolean;
+  /** Live plans from the server; defaults to the static catalogue. */
+  plans?: readonly Plan[];
 }
 
 /**
@@ -24,6 +26,7 @@ interface PricingSectionProps {
 export function PricingSection({
   showHeader = false,
   showTrustSignals = false,
+  plans = PLANS,
 }: PricingSectionProps) {
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const { track } = useSegment();
@@ -51,7 +54,7 @@ export function PricingSection({
         <PricingToggle cycle={cycle} onCycleChange={setCycle} />
       </div>
       <div className="mx-auto mt-10 grid max-w-5xl items-stretch gap-5 md:grid-cols-3">
-        {PLANS.map((plan, index) => (
+        {plans.map((plan, index) => (
           <div
             key={plan.id}
             className={`${styles.rise} h-full`}

@@ -32,7 +32,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { PLANS, formatBRL, getPlan, hasPublishedPrice } from "@/data/pricing-data";
+import { PLANS, findPlan, formatBRL, hasPublishedPrice, type Plan } from "@/data/pricing-data";
+import { ListPrice } from "@/components/pricing/list-price";
 import { INSTITUTIONAL_FILM } from "@/lib/institutional-film";
 
 const productSignals = [
@@ -191,10 +192,11 @@ const decisionLinks = [
   },
 ] as const;
 
-export function SalesCampaignPage() {
+export function SalesCampaignPage({ plans = PLANS }: { plans?: readonly Plan[] }) {
+  const solo = findPlan(plans, "solo");
   return (
     <div className="min-h-screen bg-cream pb-20 md:pb-0">
-      <CampaignHeader />
+      <CampaignHeader soloMonthly={solo.monthly} />
 
       <main id="main-content" data-campaign="true">
         <section className="relative isolate overflow-hidden pt-24 sm:pt-28 lg:pt-32">
@@ -221,7 +223,7 @@ export function SalesCampaignPage() {
                 <div className="mt-4 max-w-lg space-y-1 text-caption leading-relaxed text-muted-ink">
                   <p>Uma conversa curta · sem cartão · sem instalação</p>
                   <p>
-                    Planos a partir de {formatBRL(getPlan("solo").monthly)}/mês · sem
+                    Planos a partir de {formatBRL(solo.monthly)}/mês · sem
                     fidelidade · pagamentos integrados opcionais
                   </p>
                 </div>
@@ -541,7 +543,7 @@ export function SalesCampaignPage() {
             </div>
 
             <div className="mx-auto mt-12 grid max-w-6xl overflow-hidden rounded-xl border border-line bg-surface md:grid-cols-3">
-              {PLANS.map((plan) => (
+              {plans.map((plan) => (
                 <article
                   key={plan.id}
                   className={`flex min-h-[27rem] flex-col border-b border-line p-7 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 lg:p-9 ${
@@ -559,6 +561,13 @@ export function SalesCampaignPage() {
                     )}
                   </div>
                   <p className="mt-7 flex flex-wrap items-baseline gap-x-1.5 text-ink">
+                    {hasPublishedPrice(plan) && plan.promotion && (
+                      <span className="basis-full text-sm font-normal">
+                        <ListPrice amount={plan.promotion.list.monthly} />{" "}
+                        <span className="text-ink">{plan.promotion.label}</span>
+                        <span className="sr-only">. Preço promocional: </span>
+                      </span>
+                    )}
                     <span className="text-[clamp(2.35rem,4vw,3.35rem)] font-semibold leading-none tracking-[-0.045em]">
                       {hasPublishedPrice(plan)
                         ? formatBRL(plan.monthly)
@@ -713,9 +722,9 @@ export function SalesCampaignPage() {
   );
 }
 
-function CampaignHeader() {
+function CampaignHeader({ soloMonthly }: { soloMonthly: number }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-[var(--announcement-bar-height,0px)] z-40 border-b border-line bg-cream/90 backdrop-blur-md">
       <div className="container-page flex h-20 items-center justify-between gap-4">
         <Link
           href="/"
@@ -732,7 +741,7 @@ function CampaignHeader() {
         </Link>
         <div className="hidden items-center gap-5 md:flex">
           <p className="text-caption text-muted-ink">
-            Para barbearias · planos desde {formatBRL(getPlan("solo").monthly)}/mês
+            Para barbearias · planos desde {formatBRL(soloMonthly)}/mês
           </p>
           <SalesCampaignCta
             placement="header"

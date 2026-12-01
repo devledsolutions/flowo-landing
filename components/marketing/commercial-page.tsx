@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { SIGNUP_URL } from "@/components/cta-links";
 import { formatBRL } from "@/data/pricing-data";
+import { ListPrice } from "@/components/pricing/list-price";
 import { PhoneFrame } from "@/components/home/phone-frame";
 import { WhatsAppChat } from "@/components/home/whatsapp-chat";
 import Image from "next/image";
@@ -202,10 +203,13 @@ export function CommercialCta({
   title,
   description,
   price,
+  listPrice,
 }: {
   title: string;
   description: string;
   price: number;
+  /** Catalogue price, only while a promotion is live. */
+  listPrice?: number;
 }) {
   return (
     <section className="on-ink section-normal">
@@ -237,7 +241,14 @@ export function CommercialCta({
           </div>
         </div>
         <p className="mt-8 border-t border-line pt-5 text-caption text-muted-ink">
-          A partir de {formatBRL(price)}/mês no plano Solo. Sem fidelidade.
+          {listPrice !== undefined ? (
+            <>
+              <ListPrice amount={listPrice} /> <span className="sr-only">preço promocional </span>
+              por {formatBRL(price)}/mês no plano Solo. Sem fidelidade.
+            </>
+          ) : (
+            <>A partir de {formatBRL(price)}/mês no plano Solo. Sem fidelidade.</>
+          )}
         </p>
       </div>
     </section>

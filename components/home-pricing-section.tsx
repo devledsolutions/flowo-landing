@@ -7,6 +7,7 @@ import { PricingToggle } from "@/components/pricing/pricing-toggle";
 import {
   ANNUAL_DISCOUNT_LABEL,
   formatBRL,
+  planListPriceForCycle,
   planPriceForCycle,
   PLANS,
   type BillingCycle,
@@ -14,6 +15,7 @@ import {
 } from "@/data/pricing-data";
 import { cn } from "@/lib/utils";
 import { buildSignupUrl, buildWhatsAppUrl } from "@/components/cta-links";
+import { ListPrice, PromotionBadge } from "@/components/pricing/list-price";
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import { useSegment } from "@/providers/segment-provider";
 import { useWebsiteExperiment } from "@/hooks/use-website-experiment";
@@ -72,8 +74,15 @@ function Price({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
     );
   }
   const price = planPriceForCycle(plan, cycle);
+  const listPrice = planListPriceForCycle(plan, cycle);
   return (
-    <p className="mt-7 flex items-baseline gap-1.5 text-ink-strong">
+    <p className="relative mt-7 flex items-baseline gap-1.5 text-ink-strong">
+      {listPrice !== null && (
+        <span className="absolute -top-[26px] left-0 text-[14px] leading-[21px]">
+          <ListPrice amount={listPrice} />
+        </span>
+      )}
+      {listPrice !== null && <span className="sr-only">preço promocional </span>}
       <span className="text-[16px] font-medium">R$</span>
       {/* Re-keyed on the cycle so the number arrives, the way the reference switches it. */}
       <span
@@ -87,7 +96,7 @@ function Price({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
   );
 }
 
-export default function HomePricingSection() {
+export default function HomePricingSection({ plans = PLANS }: { plans?: readonly Plan[] }) {
   const { track } = useSegment();
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const [showEnterpriseForm, setShowEnterpriseForm] = useState(false);
@@ -95,8 +104,8 @@ export default function HomePricingSection() {
   const implementationVariant = experimentVariant === "implementation";
 
   useEffect(() => {
-    track("Pricing Viewed", { page: "/", billing_cycle: cycle, plan_count: PLANS.length });
-  }, [cycle, track]);
+    track("Pricing Viewed", { page: "/", billing_cycle: cycle, plan_count: plans.length });
+  }, [cycle, plans.length, track]);
 
   useEffect(() => {
     if (!experimentVariant) return;
@@ -133,7 +142,7 @@ export default function HomePricingSection() {
       </div>
 
       <div className="mt-6 grid rounded-2xl border border-line bg-surface lg:mt-1 lg:grid-cols-3 lg:items-start">
-        {PLANS.map((plan) => {
+        {plans.map((plan) => {
           const highlighted = plan.id === "equipe";
           const signupUrl = plan.salesLed
             ? null
@@ -150,8 +159,14 @@ export default function HomePricingSection() {
                 highlighted && "on-ink rounded-2xl lg:-mt-4 lg:rounded-t-2xl lg:rounded-b-none lg:pt-[76px]"
               )}
             >
-              <p className="border-b border-line pb-3 text-[12px] font-medium uppercase tracking-[0.1em] text-muted-ink">
+              <p className="flex items-center justify-between gap-3 border-b border-line pb-3 text-[12px] font-medium uppercase tracking-[0.1em] text-muted-ink">
                 {plan.name}
+                {!plan.salesLed && plan.promotion && (
+                  <PromotionBadge
+                    label={plan.promotion.label}
+                    className="-my-1 py-0.5 text-[13px] normal-case tracking-normal"
+                  />
+                )}
               </p>
 
               <Price plan={plan} cycle={cycle} />

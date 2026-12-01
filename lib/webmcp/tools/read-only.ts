@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { buildSignupUrl } from "@/components/cta-links";
 import {
+  buildCompetitorComparisons,
   COMPARISON_LAST_VERIFIED,
   COMPETITOR_COMPARISONS,
 } from "@/data/competitor-comparisons";
-import { faqItems } from "@/data/faq-items";
+import { buildFaqItems } from "@/data/faq-items";
+import { getWebMcpPlans } from "../live-plans";
 import { featureComparison } from "@/data/feature-comparison";
 import { GUIDES } from "@/data/guides";
 import {
@@ -12,7 +14,6 @@ import {
   CURRENCY,
   formatBRL,
   hasPublishedPrice,
-  PLANS,
   PRICE_VALID_UNTIL,
   type Plan,
   type PlanId,
@@ -32,11 +33,14 @@ const CYCLE_FROM_PT = { mensal: "monthly", anual: "yearly" } as const;
 
 export function planPriceText(plan: Plan, ciclo?: "mensal" | "anual"): string {
   if (!hasPublishedPrice(plan)) return plan.consultationLabel;
+  const promo = plan.promotion;
   if (ciclo === "anual") {
-    return `${formatBRL(plan.annualPerMonth)}/mês no plano anual (${formatBRL(plan.annualTotal)} por ano)`;
+    const list = promo ? ` (preço normal ${formatBRL(promo.list.annualPerMonth)}/mês, ${formatBRL(promo.list.annualTotal)} por ano)` : "";
+    return `${formatBRL(plan.annualPerMonth)}/mês no plano anual (${formatBRL(plan.annualTotal)} por ano)${list}`;
   }
-  if (ciclo === "mensal") return `${formatBRL(plan.monthly)}/mês`;
-  return `${formatBRL(plan.monthly)}/mês ou ${formatBRL(plan.annualTotal)} por ano no plano anual`;
+  const monthlyList = promo ? ` (promoção ${promo.label}, preço normal ${formatBRL(promo.list.monthly)}/mês)` : "";
+  if (ciclo === "mensal") return `${formatBRL(plan.monthly)}/mês${monthlyList}`;
+  return `${formatBRL(plan.monthly)}/mês${monthlyList} ou ${formatBRL(plan.annualTotal)} por ano no plano anual`;
 }
 
 function comparisonFor(planId: PlanId) {
@@ -73,7 +77,7 @@ export const verPlanos = defineTool({
   annotations: { readOnlyHint: true },
   run: ({ plano, ciclo }) => {
     const cycle = ciclo ? CYCLE_FROM_PT[ciclo] : undefined;
-    const planos = PLANS.filter((plan) => !plano || plan.id === plano).map((plan) => ({
+    const planos = getWebMcpPlans().filter((plan) => !plano || plan.id === plano).map((plan) => ({
       id: plan.id,
       nome: plan.name,
       para_quem: plan.description,
@@ -88,7 +92,7 @@ export const verPlanos = defineTool({
         ? agentSignupUrl(plan.id, cycle, `ver_planos_${plan.id}`)
         : null,
     }));
-    const trial = faqItems.find((item) => item.question === TRIAL_QUESTION)?.answer;
+    const trial = buildFaqItems(getWebMcpPlans()).find((item) => item.question === TRIAL_QUESTION)?.answer;
     const today = new Date().toISOString().slice(0, 10);
     return {
       dados: {
@@ -133,7 +137,7 @@ export const buscarPerguntasFrequentes = defineTool({
   }),
   annotations: { readOnlyHint: true },
   run: ({ busca, limite }) => {
-    const resultados = rankByQuery(faqItems, busca, (item) => [
+    const resultados = rankByQuery(buildFaqItems(getWebMcpPlans()), busca, (item) => [
       { text: item.question, weight: 3 },
       { text: item.category ?? "", weight: 2 },
       { text: item.answer, weight: 1 },
@@ -167,7 +171,7 @@ export const compararConcorrente = defineTool({
   }),
   annotations: { readOnlyHint: true },
   run: ({ concorrente }) => {
-    const comparison = COMPETITOR_COMPARISONS.find((item) => item.id === concorrente);
+    const comparison = buildCompetitorComparisons(getWebMcpPlans()).find((item) => item.id === concorrente);
     if (!comparison) throw new Error("competitor missing from data");
     return {
       dados: {

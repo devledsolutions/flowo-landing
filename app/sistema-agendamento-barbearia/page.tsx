@@ -9,15 +9,14 @@ import { WhatsAppChat, type ChatMessage } from "@/components/home/whatsapp-chat"
 import { CommercialCta, RelatedSolutions } from "@/components/marketing/commercial-page";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { formatBRL, getPlan, hasPublishedPrice, PLANS } from "@/data/pricing-data";
+import { findPlan, hasPublishedPrice, monthlyPricePhrase, type Plan } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import {
   InstitutionalFilm,
   InstitutionalFilmSchema,
 } from "@/components/marketing/institutional-film";
 
 const PATH = "/sistema-agendamento-barbearia";
-const soloPrice = formatBRL(getPlan("solo").monthly);
-const equipePrice = formatBRL(getPlan("equipe").monthly);
 
 export const metadata = buildMetadata({
   title: "Como funciona: a Flowo na rotina da barbearia",
@@ -117,7 +116,10 @@ const fitCases = [
   "Barbearia em crescimento que quer o WhatsApp respondido sempre do mesmo jeito.",
 ];
 
-const faqItems = [
+function buildFaqItems(plans: readonly Plan[]) {
+  const soloPrice = monthlyPricePhrase(findPlan(plans, "solo"));
+  const equipePrice = monthlyPricePhrase(findPlan(plans, "equipe"));
+  return [
   {
     question: "O Flowo é só uma agenda online?",
     answer:
@@ -151,11 +153,13 @@ const faqItems = [
   {
     question: "Quanto custa?",
     answer:
-      `Os planos mensais são Solo por ${soloPrice} e Equipe por ${equipePrice}. O Empresarial é sob consulta. Sem fidelidade. Clientes elegíveis de Solo ou Equipe podem receber uma avaliação assistida de 14 dias, sem cartão e sem cobrança automática.`,
+      `Os planos mensais são Solo ${soloPrice} e Equipe ${equipePrice}. O Empresarial é sob consulta. Sem fidelidade. Clientes elegíveis de Solo ou Equipe podem receber uma avaliação assistida de 14 dias, sem cartão e sem cobrança automática.`,
   },
 ] as const;
+}
 
-const structuredData = {
+function buildStructuredData(plans: readonly Plan[], faqItems: ReturnType<typeof buildFaqItems>) {
+  return {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -175,7 +179,7 @@ const structuredData = {
       operatingSystem: "Web",
       url: absoluteUrl(PATH),
       featureList: capabilityGroups.flatMap((group) => group.items),
-      offers: PLANS.filter(hasPublishedPrice).map((plan) => ({
+      offers: plans.filter(hasPublishedPrice).map((plan) => ({
         "@type": "Offer",
         name: `Plano ${plan.name}`,
         price: plan.monthly,
@@ -199,9 +203,14 @@ const structuredData = {
       })),
     },
   ],
-};
+  };
+}
 
-export default function SchedulingSystemPage() {
+export default async function SchedulingSystemPage() {
+  const plans = await getLivePlans();
+  const faqItems = buildFaqItems(plans);
+  const structuredData = buildStructuredData(plans, faqItems);
+  const solo = findPlan(plans, "solo");
   return (
     <>
       <InstitutionalFilmSchema pagePath={PATH} />
@@ -418,7 +427,8 @@ export default function SchedulingSystemPage() {
         <CommercialCta
           title="Agenda organizada é atendimento que rende."
           description="Deixe marcar, confirmar e lembrar com a Flowo. Sua equipe cuida do corte."
-          price={getPlan("solo").monthly}
+          price={solo.monthly}
+          listPrice={solo.promotion?.list.monthly}
         />
       </main>
       <Footer />

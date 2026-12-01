@@ -11,7 +11,8 @@ import {
 import { PhoneFrame } from "@/components/home/phone-frame";
 import { WhatsAppChat, type ChatMessage } from "@/components/home/whatsapp-chat";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { getPlan } from "@/data/pricing-data";
+import { findPlan } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 
 const PATH = "/agenda-barbearia-whatsapp";
 
@@ -164,7 +165,8 @@ const structuredData = {
   ],
 };
 
-export default function WhatsappAgendaPage() {
+export default async function WhatsappAgendaPage() {
+  const solo = findPlan(await getLivePlans(), "solo");
   return (
     <>
       <script
@@ -359,7 +361,8 @@ export default function WhatsappAgendaPage() {
         <CommercialCta
           title="Enquanto você corta, a Flowo atende."
           description="Sua agenda no WhatsApp, com lembrete e confirmação. A equipe fica na cadeira."
-          price={getPlan("solo").monthly}
+          price={solo.monthly}
+          listPrice={solo.promotion?.list.monthly}
         />
       </main>
       <Footer />

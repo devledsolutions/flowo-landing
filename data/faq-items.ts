@@ -1,10 +1,11 @@
 import { FAQItem } from "@/types/faq"
-import { getPlan, formatBRL } from "@/data/pricing-data"
+import { annualPriceText, findPlan, monthlyPricePhrase, PLANS, type Plan } from "@/data/pricing-data"
 
-const solo = getPlan("solo")
-const equipe = getPlan("equipe")
-
-export const faqItems: FAQItem[] = [
+/** FAQ with the prices a new customer pays now; defaults to the static catalogue. */
+export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
+  const solo = findPlan(plans, "solo")
+  const equipe = findPlan(plans, "equipe")
+  return [
   {
     question: "Como funciona o agendamento pelo WhatsApp?",
     answer: "O cliente chama no WhatsApp da barbearia, explica o que precisa e a Flowo consulta a agenda antes de oferecer horários. O agendamento só é criado depois que o cliente escolhe e confirma. A equipe acompanha as conversas e pode assumir o atendimento quando necessário.",
@@ -37,7 +38,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: "Quanto custa o Flowo?",
-    answer: `São três planos: Solo por ${formatBRL(solo.monthly)}/mês, Equipe por ${formatBRL(equipe.monthly)}/mês e Empresarial sob consulta, com proposta e implantação acompanhadas. No plano anual você leva 2 meses grátis (o Solo, por exemplo, sai por ${formatBRL(solo.annualTotal)}/ano). Sem fidelidade.`,
+    answer: `São três planos: Solo ${monthlyPricePhrase(solo)}/mês, Equipe ${monthlyPricePhrase(equipe)}/mês e Empresarial sob consulta, com proposta e implantação acompanhadas. No plano anual você leva 2 meses grátis (o Solo, por exemplo, sai por ${annualPriceText(solo)}/ano). Sem fidelidade.`,
     category: "Planos"
   },
   {
@@ -80,7 +81,10 @@ export const faqItems: FAQItem[] = [
     answer: "Sim. O Solo inclui suporte por e-mail. O Equipe inclui e-mail e WhatsApp. O Empresarial inclui e-mail, WhatsApp e telefone, além de implantação acompanhada.",
     category: "Suporte"
   }
-]
+  ]
+}
+
+export const faqItems: FAQItem[] = buildFaqItems()
 
 const homeFaqQuestions = new Set([
   "Como funciona o agendamento pelo WhatsApp?",
@@ -96,6 +100,8 @@ const homeFaqQuestions = new Set([
 ])
 
 /** Questions shown on the home page and mirrored in its FAQ structured data. */
-export const homeFaqItems = faqItems.filter((item) =>
-  homeFaqQuestions.has(item.question)
-)
+export function buildHomeFaqItems(items: FAQItem[]): FAQItem[] {
+  return items.filter((item) => homeFaqQuestions.has(item.question))
+}
+
+export const homeFaqItems = buildHomeFaqItems(faqItems)

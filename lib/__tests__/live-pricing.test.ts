@@ -1,0 +1,151 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PLANS, findPlan } from "@/data/pricing-data";
+
+vi.mock("@/lib/server-environment", () => ({
+  resolveConvexUrl: vi.fn(() => "https://example-123.convex.cloud"),
+}));
+
+import { resolveConvexUrl } from "@/lib/server-environment";
+import {
+  LIVE_PRICING_REVALIDATE_SECONDS,
+  getLivePricing,
+  parsePublicPlanPrices,
+} from "@/lib/live-pricing";
+
+const noPromotion = [
+  { tier: "basic", name: "Solo", monthlyCents: 37900, yearlyCents: 379000, listMonthlyCents: 37900, listYearlyCents: 379000, promotion: null },
+  { tier: "pro", name: "Equipe", monthlyCents: 78900, yearlyCents: 789000, listMonthlyCents: 78900, listYearlyCents: 789000, promotion: null },
+];
+
+const soloPromotion = [
+  {
+    ...noPromotion[0],
+    monthlyCents: 19700,
+    yearlyCents: 197000,
+    promotion: { label: "Promoção de lançamento", placesLeft: 12 },
+  },
+  noPromotion[1],
+];
+
+function respondWith(value: unknown, init: { ok?: boolean; status?: string } = {}) {
+  return vi.fn(async () => ({
+    ok: init.ok ?? true,
+    json: async () => ({ status: init.status ?? "success", value }),
+  }));
+}
+
+describe("parsePublicPlanPrices", () => {
+  it("matches the static catalogue when there is no promotion", () => {
+    const result = parsePublicPlanPrices(noPromotion);
+    expect(result?.announcement).toBeNull();
+    for (const id of ["solo", "equipe"] as const) {
+      const live = findPlan(result!.plans, id);
+      const base = findPlan(PLANS, id);
+      expect(live.monthly).toBe(base.monthly);
+      expect(live.annualTotal).toBe(base.annualTotal);
+      expect(live.annualPerMonth).toBe(base.annualPerMonth);
+      expect(live.promotion).toBeUndefined();
+    }
+  });
+
+  it("merges the promotion and keeps features and copy from static data", () => {
+    const result = parsePublicPlanPrices(soloPromotion)!;
+    const solo = findPlan(result.plans, "solo");
+    expect(solo.monthly).toBe(197);
+    expect(solo.annualTotal).toBe(1970);
+    expect(solo.annualPerMonth).toBe(164);
+    expect(solo.promotion).toEqual({
+      label: "Promoção de lançamento",
+      placesLeft: 12,
+      list: { monthly: 379, annualTotal: 3790, annualPerMonth: 316 },
+    });
+    expect(solo.features).toEqual(findPlan(PLANS, "solo").features);
+    expect(findPlan(result.plans, "equipe").promotion).toBeUndefined();
+    expect(result.plans.map((plan) => plan.id)).toEqual(["solo", "equipe", "empresarial"]);
+    expect(result.announcement?.label).toBe("Promoção de lançamento");
+    expect(result.announcement?.summary.replaceAll("\u00a0", " ")).toBe("Solo de R$ 379 por R$ 197");
+    expect(result.announcement?.placesLeft).toBe(12);
+  });
+
+  it("omits the places count when the API sends none", () => {
+    const withoutPlaces = [
+      { ...soloPromotion[0], promotion: { label: "Lançamento", placesLeft: null } },
+      soloPromotion[1],
+    ];
+    expect(parsePublicPlanPrices(withoutPlaces)?.announcement?.placesLeft).toBeNull();
+  });
+
+  it("ignores a promotion that is not cheaper than the catalogue", () => {
+    const flat = [{ ...noPromotion[0], promotion: { label: "Lançamento", placesLeft: null } }, noPromotion[1]];
+    const result = parsePublicPlanPrices(flat)!;
+    expect(findPlan(result.plans, "solo").promotion).toBeUndefined();
+    expect(result.announcement).toBeNull();
+  });
+
+  it.each([
+    ["not an array", { tier: "basic" }],
+    ["missing tier", [noPromotion[0]]],
+    ["duplicate tier", [noPromotion[0], noPromotion[0]]],
+    ["unknown tier", [noPromotion[0], { ...noPromotion[1], tier: "enterprise" }]],
+    ["string price", [{ ...noPromotion[0], monthlyCents: "19700" }, noPromotion[1]]],
+    ["fractional reais", [{ ...noPromotion[0], monthlyCents: 19750 }, noPromotion[1]]],
+    ["negative price", [{ ...noPromotion[0], monthlyCents: -100 }, noPromotion[1]]],
+    ["empty label", [{ ...soloPromotion[0], promotion: { label: " ", placesLeft: 1 } }, noPromotion[1]]],
+    ["negative places", [{ ...soloPromotion[0], promotion: { label: "X", placesLeft: -1 } }, noPromotion[1]]],
+    ["null entry", [null, noPromotion[1]]],
+  ])("rejects %s", (_name, payload) => {
+    expect(parsePublicPlanPrices(payload)).toBeNull();
+  });
+});
+
+describe("getLivePricing", () => {
+  beforeEach(() => {
+    vi.mocked(resolveConvexUrl).mockReturnValue("https://example-123.convex.cloud");
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("calls the public query with a 60 second revalidate", async () => {
+    const fetchMock = respondWith(soloPromotion);
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await getLivePricing();
+    expect(findPlan(result.plans, "solo").monthly).toBe(197);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit & { next?: { revalidate: number } }];
+    expect(url).toBe("https://example-123.convex.cloud/api/query");
+    expect(JSON.parse(String(init.body))).toEqual({
+      path: "subscriptions/planPromotions:getPublicPlanPrices",
+      args: {},
+      format: "json",
+    });
+    expect(init.next?.revalidate).toBe(60);
+    expect(LIVE_PRICING_REVALIDATE_SECONDS).toBe(60);
+  });
+
+  it("falls back to static prices when the function is not deployed", async () => {
+    vi.stubGlobal("fetch", respondWith("Could not find public function", { status: "error" }));
+    const result = await getLivePricing();
+    expect(result.plans).toBe(PLANS);
+    expect(result.announcement).toBeNull();
+  });
+
+  it("falls back when the request fails or returns a bad status", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("network"); }));
+    expect((await getLivePricing()).plans).toBe(PLANS);
+    vi.stubGlobal("fetch", respondWith(soloPromotion, { ok: false }));
+    expect((await getLivePricing()).plans).toBe(PLANS);
+  });
+
+  it("falls back when the response is malformed", async () => {
+    vi.stubGlobal("fetch", respondWith([{ tier: "basic", monthlyCents: "x" }]));
+    expect((await getLivePricing()).plans).toBe(PLANS);
+  });
+
+  it("falls back without calling the network when no Convex URL is configured", async () => {
+    vi.mocked(resolveConvexUrl).mockReturnValue(undefined);
+    const fetchMock = respondWith(soloPromotion);
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await getLivePricing()).plans).toBe(PLANS);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

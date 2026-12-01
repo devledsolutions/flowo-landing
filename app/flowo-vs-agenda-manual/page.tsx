@@ -10,7 +10,8 @@ import {
 import { PhoneFrame } from "@/components/home/phone-frame";
 import { WhatsAppChat, type ChatMessage } from "@/components/home/whatsapp-chat";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { getPlan } from "@/data/pricing-data";
+import { findPlan } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import { FlowoProductProof } from "@/components/marketing/flowo-product-proof";
 
 const PATH = "/flowo-vs-agenda-manual";
@@ -103,7 +104,8 @@ function CellValue({ value }: { value: boolean | string }) {
   );
 }
 
-export default function FlowoVsAgendaManualPage() {
+export default async function FlowoVsAgendaManualPage() {
+  const solo = findPlan(await getLivePlans(), "solo");
   return (
     <>
       <script
@@ -265,7 +267,8 @@ export default function FlowoVsAgendaManualPage() {
         <CommercialCta
           title="Pare de apagar incêndio na agenda."
           description="A Flowo agenda, confirma e lembra pelo WhatsApp. A equipe inteira trabalha com a mesma informação."
-          price={getPlan("solo").monthly}
+          price={solo.monthly}
+          listPrice={solo.promotion?.list.monthly}
         />
       </main>
       <Footer />

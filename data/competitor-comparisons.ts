@@ -1,7 +1,7 @@
-import { formatBRL, getPlan } from "./pricing-data";
+import { findPlan, formatBRL, getPlan, monthlyPricePhrase, PLANS, type Plan } from "./pricing-data";
 
+/** Catalogue prices, for statements dated at the verification day. */
 const FLOWO_SOLO_PRICE = formatBRL(getPlan("solo").monthly);
-const FLOWO_EQUIPE_PRICE = formatBRL(getPlan("equipe").monthly);
 
 export const COMPARISON_LAST_VERIFIED = "2026-09-03";
 export const COMPARISON_LAST_VERIFIED_LABEL = "3 de setembro de 2026";
@@ -61,7 +61,15 @@ export interface CompetitorComparison {
   sources: ReadonlyArray<ComparisonSource>;
 }
 
-export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
+export function buildCompetitorComparisons(plans: readonly Plan[]): readonly CompetitorComparison[] {
+  const solo = findPlan(plans, "solo");
+  const equipe = findPlan(plans, "equipe");
+  const SOLO_BY = monthlyPricePhrase(solo);
+  const EQUIPE_BY = monthlyPricePhrase(equipe);
+  const SOLO_MONTHLY_NOW = solo.promotion
+    ? `${formatBRL(solo.monthly)}/mês (preço normal ${formatBRL(solo.promotion.list.monthly)})`
+    : `${formatBRL(solo.monthly)}/mês`;
+  return [
   {
     id: "appbarber",
     name: "AppBarber",
@@ -86,10 +94,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "Canal do cliente", flowo: "WhatsApp", competitor: "Aplicativo próprio" },
       { criterion: "IA no WhatsApp", flowo: "Incluída", competitor: "Não divulgada" },
-      { criterion: "Entrada publicada", flowo: `${FLOWO_SOLO_PRICE}/mês`, competitor: "R$ 79,90/mês" },
+      { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 79,90/mês" },
     ],
     priceSummary:
-      `O Flowo começa em ${FLOWO_SOLO_PRICE}/mês. A jornada pública é paga; a equipe pode conceder uma avaliação assistida de 14 dias a clientes elegíveis do Solo ou Equipe. O AppBarber publica R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, com faixas maiores conforme o número de profissionais, e teste grátis de 30 dias. Confirme as condições vigentes.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. A jornada pública é paga; a equipe pode conceder uma avaliação assistida de 14 dias a clientes elegíveis do Solo ou Equipe. O AppBarber publica R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, com faixas maiores conforme o número de profissionais, e teste grátis de 30 dias. Confirme as condições vigentes.`,
     keyDifferences: [
       "No Flowo, a IA no WhatsApp faz parte do produto principal.",
       "No AppBarber, o aplicativo é um dos canais centrais para clientes e profissionais.",
@@ -128,7 +136,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Planos Solo de ${FLOWO_SOLO_PRICE} e Equipe de ${FLOWO_EQUIPE_PRICE} por mês; Empresarial sob consulta, com contratação assistida e sem fidelidade.`,
+          `Planos Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês; Empresarial sob consulta, com contratação assistida e sem fidelidade.`,
         competitor:
           "R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, com faixas de 2 a 5, 6 a 15 e mais de 15 profissionais. Teste grátis de 30 dias com todas as funcionalidades.",
       },
@@ -142,7 +150,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         question: "Flowo ou AppBarber: qual é mais barato?",
         answer:
-          `Na conferência de ${COMPARISON_LAST_VERIFIED_LABEL}, o AppBarber publicava R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, enquanto o Flowo começava em ${FLOWO_SOLO_PRICE}/mês. Os produtos são diferentes: no Flowo, a recepção com IA no WhatsApp faz parte do produto principal.`,
+          `Na conferência de ${COMPARISON_LAST_VERIFIED_LABEL}, o AppBarber publicava R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, enquanto o Flowo começava em ${FLOWO_SOLO_PRICE}. Os produtos são diferentes: no Flowo, a recepção com IA no WhatsApp faz parte do produto principal.`,
       },
       {
         question: "Qual deles reduz mais etapas para o cliente agendar?",
@@ -208,10 +216,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "Canal central", flowo: "WhatsApp", competitor: "Agenda online e ecossistema" },
       { criterion: "IA no WhatsApp", flowo: "Incluída no plano", competitor: "Contratada à parte, a partir de R$ 199/mês" },
-      { criterion: "Entrada publicada", flowo: `${FLOWO_SOLO_PRICE}/mês`, competitor: "R$ 76/mês no anual" },
+      { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 76/mês no anual" },
     ],
     priceSummary:
-      `O Flowo começa em ${FLOWO_SOLO_PRICE}/mês, com a IA do WhatsApp incluída. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. A Trinks publica R$ 76/mês no plano anual e R$ 110/mês no mensal para 1 a 2 profissionais, sem taxa de adesão e com teste de 5 dias. O Trinks IA é cobrado à parte, a partir de R$ 199/mês por 300 créditos. Confirme a composição final com a Trinks.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}, com a IA do WhatsApp incluída. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. A Trinks publica R$ 76/mês no plano anual e R$ 110/mês no mensal para 1 a 2 profissionais, sem taxa de adesão e com teste de 5 dias. O Trinks IA é cobrado à parte, a partir de R$ 199/mês por 300 créditos. Confirme a composição final com a Trinks.`,
     keyDifferences: [
       "No Flowo, a IA no WhatsApp vem no plano contratado.",
       "Na Trinks, a IA do WhatsApp é um contrato separado, cobrado por créditos.",
@@ -250,7 +258,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE}/mês; Empresarial sob consulta. A avaliação assistida de 14 dias pode ser concedida manualmente a clientes elegíveis do Solo ou Equipe; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. A avaliação assistida de 14 dias pode ser concedida manualmente a clientes elegíveis do Solo ou Equipe; sem fidelidade.`,
         competitor:
           "R$ 76/mês no anual e R$ 110/mês no mensal para 1 a 2 profissionais, demais faixas sob consulta. Sem taxa de adesão, teste de 5 dias e vários recursos como itens adicionais.",
       },
@@ -339,10 +347,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "Canal do cliente", flowo: "WhatsApp", competitor: "App próprio e link" },
       { criterion: "IA no WhatsApp", flowo: "Incluída", competitor: "Não divulgada" },
-      { criterion: "Entrada publicada", flowo: `${FLOWO_SOLO_PRICE}/mês`, competitor: "Básico grátis; app a R$ 299" },
+      { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "Básico grátis; app a R$ 299" },
     ],
     priceSummary:
-      `O Flowo começa em ${FLOWO_SOLO_PRICE}/mês. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. O BestBarbers publica um plano básico gratuito e o plano App Exclusivo a partir de R$ 299/mês. Confirme os recursos e equipamentos da proposta vigente.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. O BestBarbers publica um plano básico gratuito e o plano App Exclusivo a partir de R$ 299/mês. Confirme os recursos e equipamentos da proposta vigente.`,
     keyDifferences: [
       "No Flowo, o cliente pode conversar e agendar no WhatsApp sem baixar um aplicativo.",
       "O BestBarbers diferencia sua oferta com app próprio, clube de assinaturas, notificações push e totem opcional.",
@@ -388,7 +396,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; IA no WhatsApp incluída e sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; IA no WhatsApp incluída e sem fidelidade.`,
         competitor:
           "Plano básico gratuito e App Exclusivo a partir de R$ 299/mês. O app com a marca da barbearia leva em média 15 a 30 dias úteis para ser publicado, conforme a aprovação da Apple e do Google.",
       },
@@ -407,7 +415,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         question: "Flowo ou BestBarbers: qual é mais barato?",
         answer:
-          `O BestBarbers publica um plano básico gratuito e App Exclusivo a partir de R$ 299/mês. O Flowo começa em ${FLOWO_SOLO_PRICE}/mês e inclui a recepção com IA no WhatsApp. Compare o pacote completo e o canal que sua barbearia quer priorizar.`,
+          `O BestBarbers publica um plano básico gratuito e App Exclusivo a partir de R$ 299/mês. O Flowo começa em ${SOLO_MONTHLY_NOW} e inclui a recepção com IA no WhatsApp. Compare o pacote completo e o canal que sua barbearia quer priorizar.`,
       },
       {
         question: "Quando o BestBarbers pode ser a melhor escolha?",
@@ -489,10 +497,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "Canal principal", flowo: "WhatsApp com IA", competitor: "Página e complementos" },
       { criterion: "IA", flowo: "Incluída", competitor: "Complemento ou Enterprise" },
-      { criterion: "Entrada publicada", flowo: `${FLOWO_SOLO_PRICE}/mês`, competitor: "Grátis; Pro R$ 59,90" },
+      { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "Grátis; Pro R$ 59,90" },
     ],
     priceSummary:
-      `O Flowo começa em ${FLOWO_SOLO_PRICE}/mês. O Barbeiro.app publica plano gratuito, Pro por R$ 59,90/mês, WhatsApp por R$ 99,00/mês e Enterprise por R$ 139,90/mês, todos para 2 profissionais e com desconto no anual. Assistente de IA, WhatsApp Pro, NFS-e e Loja Online são complementos pagos em qualquer plano e vêm inclusos no Enterprise. Confirme o valor de profissionais extras.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. O Barbeiro.app publica plano gratuito, Pro por R$ 59,90/mês, WhatsApp por R$ 99,00/mês e Enterprise por R$ 139,90/mês, todos para 2 profissionais e com desconto no anual. Assistente de IA, WhatsApp Pro, NFS-e e Loja Online são complementos pagos em qualquer plano e vêm inclusos no Enterprise. Confirme o valor de profissionais extras.`,
     keyDifferences: [
       "Flowo inclui a recepção com IA no WhatsApp em todos os planos.",
       "Barbeiro.app oferece plano gratuito e vende assistente de IA, WhatsApp oficial, NFS-e e loja online como complementos pagos; todos vêm inclusos no plano Enterprise.",
@@ -530,7 +538,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; IA no WhatsApp incluída.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; IA no WhatsApp incluída.`,
         competitor:
           "Plano gratuito, Pro por R$ 59,90/mês, WhatsApp por R$ 99,00/mês e Enterprise por R$ 139,90/mês, todos para 2 profissionais; complementos disponíveis em qualquer plano.",
       },
@@ -598,10 +606,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "Foco principal", flowo: "Recepção no WhatsApp", competitor: "Gestão e finanças" },
       { criterion: "IA no WhatsApp", flowo: "Incluída", competitor: "Recurso adicional" },
-      { criterion: "Entrada publicada", flowo: `${FLOWO_SOLO_PRICE}/mês`, competitor: "R$ 88,90/mês no anual" },
+      { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 88,90/mês no anual" },
     ],
     priceSummary:
-      `O Flowo publica três planos a partir de ${FLOWO_SOLO_PRICE}/mês. A Avec publica R$ 88,90/mês no anual e R$ 99,90/mês no mensal para 1 a 2 profissionais; as faixas de 3 a 5, 6 a 10, 11 a 20 e 21 ou mais profissionais ficam sob consulta. Na tabela oficial, WhatsApp integrado, Avec IA, Avec Pay, split e emissão de notas fiscais são recursos adicionais.`,
+      `O Flowo publica três planos a partir de ${SOLO_MONTHLY_NOW}. A Avec publica R$ 88,90/mês no anual e R$ 99,90/mês no mensal para 1 a 2 profissionais; as faixas de 3 a 5, 6 a 10, 11 a 20 e 21 ou mais profissionais ficam sob consulta. Na tabela oficial, WhatsApp integrado, Avec IA, Avec Pay, split e emissão de notas fiscais são recursos adicionais.`,
     keyDifferences: [
       "A IA de recepção no WhatsApp está incluída nos planos Flowo.",
       "A Avec marca IA, WhatsApp, Avec Pay, split e notas fiscais como recursos adicionais em todas as faixas de plano.",
@@ -639,7 +647,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; sem fidelidade.`,
         competitor:
           "R$ 88,90/mês no anual e R$ 99,90/mês no mensal para 1 a 2 profissionais; faixas maiores sob consulta e vários recursos vendidos à parte.",
       },
@@ -714,10 +722,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "Foco principal", flowo: "Recepção no WhatsApp", competitor: "Gestão administrativa" },
       { criterion: "IA no WhatsApp", flowo: "Incluída", competitor: "Divulgada, plano não publicado" },
-      { criterion: "Entrada publicada", flowo: `${FLOWO_SOLO_PRICE}/mês`, competitor: "R$ 94,90/mês no mensal" },
+      { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 94,90/mês no mensal" },
     ],
     priceSummary:
-      `O Flowo começa em ${FLOWO_SOLO_PRICE}/mês. A Graces publica Essencial por R$ 94,90/mês no mensal e R$ 79,90/mês no anual, com máximo de 3 profissionais. Controle sai por R$ 121,90/mês e Exclusivo por R$ 179,90/mês, os dois com R$ 12,50 a mais por profissional. WhatsApp, fiscal e aplicativo do cliente são módulos adicionais. Confirme o pacote aplicável.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. A Graces publica Essencial por R$ 94,90/mês no mensal e R$ 79,90/mês no anual, com máximo de 3 profissionais. Controle sai por R$ 121,90/mês e Exclusivo por R$ 179,90/mês, os dois com R$ 12,50 a mais por profissional. WhatsApp, fiscal e aplicativo do cliente são módulos adicionais. Confirme o pacote aplicável.`,
     keyDifferences: [
       "Flowo inclui a IA no WhatsApp em todos os planos. A Graces divulga agendamento com IA pelo WhatsApp, mas não publica em qual plano ele entra.",
       "Graces apresenta forte profundidade em estoque, financeiro, fiscal e marketing.",
@@ -755,7 +763,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE}/mês; Empresarial sob consulta; IA de recepção incluída.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta; IA de recepção incluída.`,
         competitor:
           "Essencial por R$ 94,90/mês para até 3 profissionais, Controle por R$ 121,90/mês e Exclusivo por R$ 179,90/mês, os dois com R$ 12,50 por profissional; anual mais barato e módulos cobrados à parte.",
       },
@@ -828,10 +836,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "Arquitetura", flowo: "IA incluída", competitor: "Gestão-base + módulos" },
       { criterion: "Como avaliar", flowo: "Avaliação assistida de 14 dias a elegíveis", competitor: "Teste de 7 dias" },
-      { criterion: "Preço", flowo: `Público, desde ${FLOWO_SOLO_PRICE}`, competitor: "Sob proposta" },
+      { criterion: "Preço", flowo: `Público, desde ${SOLO_MONTHLY_NOW}`, competitor: "Sob proposta" },
     ],
     priceSummary:
-      `O Flowo publica Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE} por mês; o Empresarial é sob consulta. A avaliação assistida de 14 dias pode ser concedida a clientes elegíveis do Solo ou Equipe. O Barva não publica preço em reais: são sete dias de teste e uma proposta montada por profissionais que atendem e módulos escolhidos.`,
+      `O Flowo publica Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês; o Empresarial é sob consulta. A avaliação assistida de 14 dias pode ser concedida a clientes elegíveis do Solo ou Equipe. O Barva não publica preço em reais: são sete dias de teste e uma proposta montada por profissionais que atendem e módulos escolhidos.`,
     keyDifferences: [
       "A recepção com IA no WhatsApp está incluída nos três planos Flowo.",
       "No Barva, a gestão completa é obrigatória e as IAs de atendimento e recuperação são módulos opcionais.",
@@ -870,7 +878,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE}/mês; Empresarial sob consulta, IA incluída e sem fidelidade. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta, IA incluída e sem fidelidade. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe.`,
         competitor:
           "Preço sob proposta, montada pelo número de profissionais que atendem e pelos módulos escolhidos. A gestão-base é obrigatória e as IAs são opcionais.",
       },
@@ -950,10 +958,10 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
     snapshotRows: [
       { criterion: "IA no WhatsApp", flowo: "Incluída", competitor: "Incluída nos quatro planos" },
       { criterion: "Para reservar", flowo: "Sem sinal", competitor: "Pode cobrar sinal" },
-      { criterion: "Entrada publicada", flowo: `${FLOWO_SOLO_PRICE}/mês`, competitor: "R$ 59/mês" },
+      { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 59/mês" },
     ],
     priceSummary:
-      `O Flowo começa em ${FLOWO_SOLO_PRICE}/mês. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. A Opero publica quatro planos de R$ 59 a R$ 299/mês, com 25% de desconto no anual e teste de sete dias sem cartão. Confira quantos profissionais e quantas notificações cada plano cobre.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. A Opero publica quatro planos de R$ 59 a R$ 299/mês, com 25% de desconto no anual e teste de sete dias sem cartão. Confira quantos profissionais e quantas notificações cada plano cobre.`,
     keyDifferences: [
       "As duas plataformas incluem IA no WhatsApp ligada à agenda por profissional em todos os planos publicados.",
       "O Flowo não cobra sinal para reservar e deixa o pagamento integrado como opção depois do atendimento.",
@@ -992,7 +1000,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo por ${FLOWO_SOLO_PRICE} e Equipe por ${FLOWO_EQUIPE_PRICE}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; sem fidelidade.`,
         competitor:
           "Planos de R$ 59, R$ 99, R$ 179 e R$ 299/mês, com desconto de 25% no anual. Cada plano define quantos profissionais, unidades e notificações de WhatsApp entram. Teste de sete dias sem cartão.",
       },
@@ -1006,7 +1014,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       {
         question: "Qual é mais barato, Flowo ou Opero?",
         answer:
-          `A Opero publica entrada de R$ 59/mês para 1 profissional e 80 notificações de WhatsApp por mês. O Flowo começa em ${FLOWO_SOLO_PRICE}/mês para 1 profissional, com até 200 agendamentos e 50 mensagens de campanha. Compare o limite que a sua barbearia vai usar de verdade, não só a entrada.`,
+          `A Opero publica entrada de R$ 59/mês para 1 profissional e 80 notificações de WhatsApp por mês. O Flowo começa em ${SOLO_MONTHLY_NOW} para 1 profissional, com até 200 agendamentos e 50 mensagens de campanha. Compare o limite que a sua barbearia vai usar de verdade, não só a entrada.`,
       },
       {
         question: "Qual cobra sinal para agendar?",
@@ -1043,12 +1051,19 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = [
       },
     ],
   },
-] as const;
+  ] as const;
+}
 
+export const COMPETITOR_COMPARISONS: readonly CompetitorComparison[] = buildCompetitorComparisons(PLANS);
+
+/** Pass live plans to show the price a new customer pays now. */
 export function getCompetitorComparison(
   id: CompetitorComparison["id"],
+  plans: readonly Plan[] = PLANS,
 ): CompetitorComparison {
-  const comparison = COMPETITOR_COMPARISONS.find((item) => item.id === id);
+  const comparison = (plans === PLANS ? COMPETITOR_COMPARISONS : buildCompetitorComparisons(plans)).find(
+    (item) => item.id === id,
+  );
 
   if (!comparison) {
     throw new Error(`Unknown competitor comparison: ${id}`);

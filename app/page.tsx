@@ -12,6 +12,7 @@ import OnboardingClose from "@/components/home/onboarding-close";
 import { ValidatedProof } from "@/components/home/validated-proof";
 import Footer from "@/components/footer";
 import { buildMetadata } from "@/lib/seo";
+import { getLivePlans } from "@/lib/live-pricing";
 
 export const metadata = buildMetadata({
   title: "Flowo | IA no WhatsApp e Gestão para Barbearias",
@@ -21,10 +22,11 @@ export const metadata = buildMetadata({
   absoluteTitle: true,
 });
 
-export default function Home() {
+export default async function Home() {
+  const plans = await getLivePlans();
   return (
     <>
-      <SchemaMarkup />
+      <SchemaMarkup plans={plans} />
       <Navbar />
       <main id="main-content">
         <Hero />
@@ -34,7 +36,7 @@ export default function Home() {
         <ScenarioSelector />
         <section id="precos" className="section-normal scroll-mt-24">
           <div className="container-page">
-            <HomePricingSection />
+            <HomePricingSection plans={plans} />
           </div>
         </section>
         <FAQ compact />

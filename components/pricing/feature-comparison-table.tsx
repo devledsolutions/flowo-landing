@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { featureComparison, type FeatureComparisonItem } from "@/data/feature-comparison";
-import { formatBRL, getPlan, hasPublishedPrice, type PlanId } from "@/data/pricing-data";
+import { findPlan, formatBRL, hasPublishedPrice, PLANS, type Plan, type PlanId } from "@/data/pricing-data";
+import { ListPrice } from "@/components/pricing/list-price";
 import { cn } from "@/lib/utils";
 
 const PLAN_COLUMNS: ReadonlyArray<{ id: PlanId; highlight: boolean }> = [
@@ -52,7 +53,7 @@ function FeatureRow({ feature }: { feature: FeatureComparisonItem }) {
   );
 }
 
-export function FeatureComparisonTable() {
+export function FeatureComparisonTable({ plans = PLANS }: { plans?: readonly Plan[] }) {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mx-auto max-w-2xl text-center">
@@ -78,7 +79,7 @@ export function FeatureComparisonTable() {
                 Recurso
               </th>
               {PLAN_COLUMNS.map(({ id, highlight }) => {
-                const plan = getPlan(id);
+                const plan = findPlan(plans, id);
                 return (
                   <th key={id} scope="col" className="px-4 py-4 text-center align-top">
                     <span
@@ -90,9 +91,19 @@ export function FeatureComparisonTable() {
                       {plan.name}
                     </span>
                     <span className="mt-0.5 block text-caption font-normal text-muted-ink">
-                      {hasPublishedPrice(plan)
-                        ? `${formatBRL(plan.monthly)}/mês`
-                        : plan.consultationLabel}
+                      {hasPublishedPrice(plan) ? (
+                        <>
+                          {plan.promotion && (
+                            <>
+                              <ListPrice amount={plan.promotion.list.monthly} className="block" />
+                              <span className="sr-only">preço promocional </span>
+                            </>
+                          )}
+                          {`${formatBRL(plan.monthly)}/mês`}
+                        </>
+                      ) : (
+                        plan.consultationLabel
+                      )}
                     </span>
                     {highlight && (
                       <span className="mt-1.5 inline-block rounded-full border border-line px-2 py-0.5 text-caption font-medium text-ink">
