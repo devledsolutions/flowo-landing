@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { formatBRL, getPlan } from "@/data/pricing-data";
+import { findPlan, formatBRL } from "@/data/pricing-data";
+import { getWebMcpPlans } from "../live-plans";
 import { SITE_URL } from "@/lib/seo";
 import {
   AGENDA_OCCUPANCY_LIMITS,
@@ -290,7 +291,7 @@ export const recomendarPlano = defineTool({
         nome: PLAN_NAMES[plan],
         resumo: PLAN_SUMMARIES[plan],
         motivo: planRecommendationReason(profissionais, unidades),
-        preco_texto: planPriceText(getPlan(plan)),
+        preco_texto: planPriceText(findPlan(getWebMcpPlans(), plan)),
         ...(prioridade ? { prioridade: PLAN_PRIORITIES[prioridade].label } : {}),
         proximo_passo: proximoPasso,
         observacao: PLAN_RECOMMENDATION_NOTE,

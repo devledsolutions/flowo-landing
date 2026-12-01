@@ -14,11 +14,11 @@ import {
   CommercialHero,
   RelatedSolutions,
 } from "@/components/marketing/commercial-page";
-import { getPlan } from "@/data/pricing-data";
+import { findPlan, type PublishedPricePlan } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
 const PATH = "/software-para-barbearia";
-const solo = getPlan("solo");
 
 export const metadata = buildMetadata({
   title: "Software para Barbearia com IA no WhatsApp | Flowo",
@@ -41,7 +41,8 @@ const breadcrumbSchema = {
   ],
 };
 
-const softwareSchema = {
+function buildSoftwareSchema(solo: PublishedPricePlan) {
+  return {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -73,7 +74,8 @@ const softwareSchema = {
     },
     breadcrumbSchema,
   ],
-};
+  };
+}
 
 const faq = [
   {
@@ -140,7 +142,9 @@ const steps = [
   "Acompanhe agenda, clientes e comandas no painel, no dia a dia.",
 ] as const;
 
-export default function SoftwareParaBarbeariaPage() {
+export default async function SoftwareParaBarbeariaPage() {
+  const solo = findPlan(await getLivePlans(), "solo");
+  const softwareSchema = buildSoftwareSchema(solo);
   return (
     <>
       <script
@@ -281,6 +285,7 @@ export default function SoftwareParaBarbeariaPage() {
           title="Pronto para organizar a sua barbearia?"
           description="Comece pelo que mais interrompe o seu atendimento. Veja o produto com os seus horários e serviços."
           price={solo.monthly}
+          listPrice={solo.promotion?.list.monthly}
         />
 
         <RelatedSolutions

@@ -225,7 +225,7 @@ export function MaterialLibrary({ materials }: { materials: ResourceMaterial[] }
         </div>
       </div>
 
-      <div className="sticky top-[4.7rem] z-20 -mx-4 border-b border-line bg-background/95 px-4 py-4 backdrop-blur-sm sm:static sm:mx-0 sm:border-b-0 sm:bg-transparent sm:px-0 sm:py-6 sm:backdrop-blur-none">
+      <div className="sticky top-[calc(4.7rem+var(--announcement-bar-height,0px))] z-20 -mx-4 border-b border-line bg-background/95 px-4 py-4 backdrop-blur-sm sm:static sm:mx-0 sm:border-b-0 sm:bg-transparent sm:px-0 sm:py-6 sm:backdrop-blur-none">
         <label className="relative block" htmlFor="material-search">
           <span className="sr-only">Buscar material</span>
           <Search

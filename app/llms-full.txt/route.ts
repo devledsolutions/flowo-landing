@@ -1,25 +1,29 @@
 import {
   COMPARISON_LAST_VERIFIED_LABEL,
-  COMPETITOR_COMPARISONS,
+  buildCompetitorComparisons,
 } from "@/data/competitor-comparisons";
-import { PLANS, formatBRL, hasPublishedPrice } from "@/data/pricing-data";
+import { hasPublishedPrice, monthlyPriceText } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import { GUIDES } from "@/data/guides";
 import { RESOURCE_MATERIALS } from "@/data/resource-materials";
 import { INSTITUTIONAL_FILM } from "@/lib/institutional-film";
 import { SITE_URL } from "@/lib/seo";
 
 const CACHE_HEADER =
-  "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400";
+  "public, max-age=300, s-maxage=300, stale-while-revalidate=3600";
 
-export function GET() {
-  const plans = PLANS.map(
+export const revalidate = 60;
+
+export async function GET() {
+  const livePlans = await getLivePlans();
+  const plans = livePlans.map(
     (plan) =>
       hasPublishedPrice(plan)
-        ? `- ${plan.name}: ${formatBRL(plan.monthly)}/mês. ${plan.description} Recursos principais: ${plan.features.join("; ")}.`
+        ? `- ${plan.name}: ${monthlyPriceText(plan)}. ${plan.description} Recursos principais: ${plan.features.join("; ")}.`
         : `- ${plan.name}: ${plan.consultationLabel}. Contratação e implantação assistidas. ${plan.description} Recursos principais: ${plan.features.join("; ")}.`,
   ).join("\n");
 
-  const comparisons = COMPETITOR_COMPARISONS.map((comparison) => {
+  const comparisons = buildCompetitorComparisons(livePlans).map((comparison) => {
     const rows = comparison.rows
       .map(
         (row) =>

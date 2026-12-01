@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { formatBRL, getPlan } from "@/data/pricing-data";
+import { formatBRL, getPlan, type PublishedPricePlan } from "@/data/pricing-data";
+import { ListPrice } from "@/components/pricing/list-price";
 import styles from "./lead-offer-landing.module.css";
 
-const soloPrice = formatBRL(getPlan("solo").monthly);
 
 const diagnosisItems = [
   ["01", "Raio-X da Agenda", "Marque onde mensagens viram atraso, conflito ou horário perdido."],
@@ -406,7 +406,8 @@ function ProductEvidence() {
   );
 }
 
-export function ImplementationLanding() {
+export function ImplementationLanding({ soloPlan = getPlan("solo") }: { soloPlan?: PublishedPricePlan }) {
+  const soloPrice = formatBRL(soloPlan.monthly);
   return (
     <main className={styles.page} id="main-content">
       <ReviewBanner current="implantacao" />
@@ -439,7 +440,14 @@ export function ImplementationLanding() {
             </a>
           </div>
           <p className={styles.conditions}>
-            A partir de {soloPrice}/mês · sem fidelidade · implantação acompanhada
+            {soloPlan.promotion ? (
+              <>
+                <ListPrice amount={soloPlan.promotion.list.monthly} /> <span className="sr-only">preço promocional </span>
+                por {soloPrice}/mês · sem fidelidade · implantação acompanhada
+              </>
+            ) : (
+              <>A partir de {soloPrice}/mês · sem fidelidade · implantação acompanhada</>
+            )}
           </p>
         </div>
         <div className={styles.heroEvidence} id="demonstracao">
@@ -539,7 +547,9 @@ export function ImplementationLanding() {
         </div>
         <div className={styles.priceCard}>
           <span>SOLO</span>
+          {soloPlan.promotion && <ListPrice amount={soloPlan.promotion.list.monthly} />}
           <strong>
+            {soloPlan.promotion && <span className="sr-only">preço promocional </span>}
             {soloPrice}<small>/mês</small>
           </strong>
           <ul>

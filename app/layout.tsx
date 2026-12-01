@@ -15,6 +15,8 @@ import {
   TWITTER_HANDLE,
 } from "@/lib/seo"
 import { PUBLIC_ENVIRONMENT } from "@/lib/environment"
+import { getLivePricing } from "@/lib/live-pricing"
+import { PromotionAnnouncementBar } from "@/components/pricing/promotion-announcement-bar"
 
 const poppins = localFont({
   src: [
@@ -132,14 +134,23 @@ export const viewport: Viewport = {
   themeColor: "#f8f6f2",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const { announcement, plans } = await getLivePricing()
   return (
     <html lang="pt-BR" className={`${poppins.variable} ${lora.variable}`}>
       <head>
+        {announcement && (
+          <style
+            dangerouslySetInnerHTML={{
+              __html:
+                ":root{--announcement-bar-height:3.5rem}@media(min-width:640px){:root{--announcement-bar-height:2.25rem}}body{padding-top:var(--announcement-bar-height)}",
+            }}
+          />
+        )}
         {/* Google Consent Mode v2 - Initialize BEFORE any tracking scripts */}
         <script
           dangerouslySetInnerHTML={{
@@ -167,6 +178,7 @@ export default function RootLayout({
         >
           Pular para o conteúdo principal
         </a>
+        {announcement && <PromotionAnnouncementBar announcement={announcement} />}
         <ConsentInitializer />
         <PaidMediaProvider
           googleAnalyticsId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
@@ -180,7 +192,7 @@ export default function RootLayout({
             <LandingPostHogProvider>
               <SegmentProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
                 {children}
-                <WebMcpTools />
+                <WebMcpTools plans={plans} />
               </SegmentProvider>
             </LandingPostHogProvider>
           </MetaRemarketingProvider>

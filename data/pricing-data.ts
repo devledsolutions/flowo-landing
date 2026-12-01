@@ -22,6 +22,24 @@ interface BasePlan {
   features: string[]
 }
 
+/** Catalogue prices shown crossed out while a promotion is live (R$, whole reais). */
+export interface PlanListPrices {
+  monthly: number
+  annualTotal: number
+  annualPerMonth: number
+}
+
+/**
+ * Set only by lib/live-pricing.ts when the backend reports an active promotion.
+ * Static data never carries one. `monthly`/`annualTotal`/`annualPerMonth` on the
+ * plan are then the promotional prices a new customer pays now.
+ */
+export interface PlanPromotion {
+  label: string
+  placesLeft: number | null
+  list: PlanListPrices
+}
+
 export interface PublishedPricePlan extends BasePlan {
   id: 'solo' | 'equipe'
   /** R$ per month, monthly billing. */
@@ -30,6 +48,7 @@ export interface PublishedPricePlan extends BasePlan {
   annualTotal: number
   /** Rounded R$/month equivalent when billed annually. */
   annualPerMonth: number
+  promotion?: PlanPromotion
   salesLed?: false
 }
 
@@ -139,6 +158,41 @@ export function planPriceForCycle(plan: Plan, cycle: BillingCycle): number {
     throw new Error('Sales-led plans do not have a public price')
   }
   return cycle === 'yearly' ? plan.annualPerMonth : plan.monthly
+}
+
+/** Plan lookup in a (possibly live) list; falls back to the static catalogue. */
+export function findPlan(plans: readonly Plan[], id: 'solo' | 'equipe'): PublishedPricePlan
+export function findPlan(plans: readonly Plan[], id: 'empresarial'): SalesLedPlan
+export function findPlan(plans: readonly Plan[], id: PlanId): Plan
+export function findPlan(plans: readonly Plan[], id: PlanId): Plan {
+  return plans.find((p) => p.id === id) ?? getPlan(id)
+}
+
+/** Catalogue price for a cycle when a promotion is live, otherwise null. */
+export function planListPriceForCycle(plan: Plan, cycle: BillingCycle): number | null {
+  if (plan.salesLed || !plan.promotion) return null
+  return cycle === 'yearly' ? plan.promotion.list.annualPerMonth : plan.promotion.list.monthly
+}
+
+/** For sentences like "Solo por R$ 379", or "Solo de R$ 379 por R$ 197" while a promotion is live. */
+export function monthlyPricePhrase(plan: PublishedPricePlan): string {
+  return plan.promotion
+    ? `de ${formatBRL(plan.promotion.list.monthly)} por ${formatBRL(plan.monthly)}`
+    : `por ${formatBRL(plan.monthly)}`
+}
+
+/** Plain-text price for feeds: "R$ 379/mês" or "de R$ 379 por R$ 197/mês (rótulo)". */
+export function monthlyPriceText(plan: PublishedPricePlan): string {
+  return plan.promotion
+    ? `de ${formatBRL(plan.promotion.list.monthly)} por ${formatBRL(plan.monthly)}/mês (${plan.promotion.label})`
+    : `${formatBRL(plan.monthly)}/mês`
+}
+
+/** Plain-text annual price: "R$ 3.790" or "de R$ 3.790 por R$ 1.970". */
+export function annualPriceText(plan: PublishedPricePlan): string {
+  return plan.promotion
+    ? `de ${formatBRL(plan.promotion.list.annualTotal)} por ${formatBRL(plan.annualTotal)}`
+    : formatBRL(plan.annualTotal)
 }
 
 export function hasPublishedPrice(plan: Plan): plan is PublishedPricePlan {

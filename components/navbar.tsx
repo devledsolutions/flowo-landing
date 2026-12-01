@@ -68,7 +68,7 @@ export default function Navbar({ overInk = false }: { overInk?: boolean }) {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
+        "fixed inset-x-0 top-[var(--announcement-bar-height,0px)] z-50 border-b transition-colors duration-200",
         ink ? "border-transparent bg-transparent" : "border-line bg-cream"
       )}
     >

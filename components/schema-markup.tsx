@@ -1,5 +1,5 @@
-import { hasPublishedPrice, PRICING } from "@/data/pricing-data";
-import { homeFaqItems } from "@/data/faq-items";
+import { hasPublishedPrice, PLANS, PRICING, type Plan } from "@/data/pricing-data";
+import { buildFaqItems, buildHomeFaqItems } from "@/data/faq-items";
 import { LEGAL_ENTITY } from "@/lib/legal-identity";
 import {
   OFFICIAL_SOCIAL_PROFILES,
@@ -10,13 +10,15 @@ import { WHATSAPP_NUMBER_E164 } from "@/components/cta-links";
 
 /**
  * JSON-LD for the home page. Rules:
- * - Prices come ONLY from data/pricing-data.ts (mirrored, never hardcoded).
+ * - Prices come ONLY from data/pricing-data.ts, or from the live plans merged by
+ *   lib/live-pricing.ts (the price a new customer pays now).
  * - No aggregateRating anywhere (we have no verified review corpus).
  * - ONE Organization node for the whole page (layout.tsx must not add another).
  * - FAQ is generated from the exact home-page subset so visible copy and schema never drift.
  */
-export default function SchemaMarkup() {
-  const offers = PRICING.plans.filter(hasPublishedPrice).map((plan) => ({
+export default function SchemaMarkup({ plans = PLANS }: { plans?: readonly Plan[] }) {
+  const homeFaqItems = buildHomeFaqItems(buildFaqItems(plans));
+  const offers = plans.filter(hasPublishedPrice).map((plan) => ({
     "@type": "Offer",
     name: `Plano ${plan.name}`,
     price: String(plan.monthly),

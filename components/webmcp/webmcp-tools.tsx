@@ -11,6 +11,8 @@ import {
 import { getModelContext } from "@/lib/webmcp/model-context";
 import { createUsageReporter } from "@/lib/webmcp/usage";
 import type { LeadToolDeps } from "@/lib/webmcp/tools";
+import { setWebMcpPlans } from "@/lib/webmcp/live-plans";
+import type { Plan } from "@/data/pricing-data";
 
 const AgentConfirmationPanel = dynamic(() => import("./agent-confirmation-panel"), {
   ssr: false,
@@ -30,7 +32,7 @@ function announcementFor(view: ConfirmationView): string {
  * visitor's own click in the confirmation panel. Tools read the current
  * analytics helpers through refs and are never re-registered on re-render.
  */
-export function WebMcpTools() {
+export function WebMcpTools({ plans }: { plans?: readonly Plan[] }) {
   const { track, getAcquisitionContext, getAnonymousId } = useSegment();
   const [view, setView] = useState<ConfirmationView>(null);
   const [enabled, setEnabled] = useState(false);
@@ -60,6 +62,10 @@ export function WebMcpTools() {
     };
     trackRef.current = track;
   });
+
+  useEffect(() => {
+    if (plans) setWebMcpPlans(plans);
+  }, [plans]);
 
   useEffect(() => {
     const modelContext = getModelContext();

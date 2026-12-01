@@ -1,28 +1,32 @@
 import { GUIDES } from "@/data/guides";
 import {
   COMPARISON_LAST_VERIFIED_LABEL,
-  COMPETITOR_COMPARISONS,
+  buildCompetitorComparisons,
 } from "@/data/competitor-comparisons";
-import { PLANS, ANNUAL_DISCOUNT_LABEL, formatBRL, hasPublishedPrice } from "@/data/pricing-data";
+import { ANNUAL_DISCOUNT_LABEL, annualPriceText, hasPublishedPrice, monthlyPriceText } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import { RESOURCE_MATERIALS } from "@/data/resource-materials";
 import { INSTITUTIONAL_FILM } from "@/lib/institutional-film";
 import { SITE_URL } from "@/lib/seo";
 import { LEGAL_ENTITY } from "@/lib/legal-identity";
 
 const CACHE_HEADER =
-  "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400";
+  "public, max-age=300, s-maxage=300, stale-while-revalidate=3600";
 
-export function GET() {
-  const planLines = PLANS.map(
+export const revalidate = 60;
+
+export async function GET() {
+  const plans = await getLivePlans();
+  const planLines = plans.map(
     (plan) =>
       hasPublishedPrice(plan)
-        ? `- ${plan.name}: ${formatBRL(plan.monthly)}/mês (anual ${formatBRL(plan.annualTotal)}, ${ANNUAL_DISCOUNT_LABEL}). ${plan.description}`
+        ? `- ${plan.name}: ${monthlyPriceText(plan)} (anual ${annualPriceText(plan)}, ${ANNUAL_DISCOUNT_LABEL}). ${plan.description}`
         : `- ${plan.name}: ${plan.consultationLabel}. Proposta, cobrança e implantação acompanhadas pela equipe Flowo. ${plan.description}`,
   ).join("\n");
   const guideLines = GUIDES.map(
     (guide) => `- [${guide.title}](${SITE_URL}${guide.path})`,
   ).join("\n");
-  const comparisonLines = COMPETITOR_COMPARISONS.map(
+  const comparisonLines = buildCompetitorComparisons(plans).map(
     (comparison) =>
       `- [Flowo vs ${comparison.name}](${SITE_URL}${comparison.path}): ${comparison.honestVerdict}`,
   ).join("\n");

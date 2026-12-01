@@ -27,12 +27,11 @@ import { GuideStructuredData } from "@/components/resources/resource-structured-
 import { bookingConversation } from "@/components/home/whatsapp-chat";
 import { GuideHonesty, GuideWhatsApp } from "@/app/recursos/_components/guide-media";
 import { getGuide } from "@/data/guides";
-import { formatBRL, getPlan } from "@/data/pricing-data";
+import { findPlan, monthlyPricePhrase } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import { buildGuideMetadata } from "@/lib/seo";
 
 const guide = getGuide("/recursos/guias/melhor-sistema-para-barbearia");
-const soloPrice = formatBRL(getPlan("solo").monthly);
-const equipePrice = formatBRL(getPlan("equipe").monthly);
 
 export const metadata = buildGuideMetadata(guide);
 
@@ -73,7 +72,10 @@ const decisionRows = [
   },
 ];
 
-export default function BestBarbershopSystemGuidePage() {
+export default async function BestBarbershopSystemGuidePage() {
+  const plans = await getLivePlans();
+  const soloPrice = monthlyPricePhrase(findPlan(plans, "solo"));
+  const equipePrice = monthlyPricePhrase(findPlan(plans, "equipe"));
   return (
     <>
       <GuideStructuredData guide={guide} />
@@ -193,7 +195,7 @@ export default function BestBarbershopSystemGuidePage() {
                 desperdício se traz o que você não usa. Peça o valor mensal final por escrito.
               </GuideCallout>
               <p>
-                A Flowo publica os planos Solo por {soloPrice} e Equipe por {equipePrice} por
+                A Flowo publica os planos Solo {soloPrice} e Equipe {equipePrice} por
                 mês. O Empresarial é sob consulta. Não há fidelidade. Não há teste automático:
                 uma avaliação assistida de 14 dias pode ser liberada para clientes elegíveis de
                 Solo ou Equipe. O atendimento no WhatsApp está incluído. Pagamentos pela Flowo são

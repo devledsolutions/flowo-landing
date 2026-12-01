@@ -10,7 +10,8 @@ import {
 import { PhoneFrame } from "@/components/home/phone-frame";
 import { WhatsAppChat, type ChatMessage } from "@/components/home/whatsapp-chat";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { getPlan } from "@/data/pricing-data";
+import { findPlan } from "@/data/pricing-data";
+import { getLivePlans } from "@/lib/live-pricing";
 import { FlowoProductProof } from "@/components/marketing/flowo-product-proof";
 
 const PATH = "/flowo-vs-planilha";
@@ -98,7 +99,8 @@ function CellValue({ value }: { value: boolean | string }) {
   );
 }
 
-export default function FlowoVsPlanilhaPage() {
+export default async function FlowoVsPlanilhaPage() {
+  const solo = findPlan(await getLivePlans(), "solo");
   return (
     <>
       <script
@@ -262,7 +264,8 @@ export default function FlowoVsPlanilhaPage() {
         <CommercialCta
           title="Troque anotação por execução."
           description="Agenda, confirmação, comanda e recebimento no mesmo lugar. Sem atualizar célula por célula."
-          price={getPlan("solo").monthly}
+          price={solo.monthly}
+          listPrice={solo.promotion?.list.monthly}
         />
       </main>
       <Footer />
