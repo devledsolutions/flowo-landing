@@ -47,6 +47,8 @@ produto em preparação, nunca como aplicativo já disponível.
 4. Condições relevantes aparecem antes da ação, não em letras miúdas.
 5. Estados, formulários e navegação devem atender WCAG 2.2 AA.
 6. A linguagem pública é neutra em relação a fornecedores de infraestrutura.
+   Exceção única: o selo do Speechmatics Startup Program no rodapé, exigido
+   pelo programa para liberar os créditos (decisão de 11/12/2026).
 
 ## Antirreferências
 

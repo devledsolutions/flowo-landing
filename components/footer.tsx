@@ -117,6 +117,26 @@ function FooterLinkList({
   );
 }
 
+// The Speechmatics Startup Program requires this badge with a followed link, so it carries no rel="nofollow" or "sponsored".
+function StartupProgramBadge({ className }: { className?: string }) {
+  return (
+    <a
+      href="https://www.speechmatics.com/startup-program"
+      className={cn(
+        "inline-flex w-fit rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-2 focus-visible:ring-offset-ink",
+        className,
+      )}
+    >
+      <Image
+        src="/images/selos/speechmatics-startup-program.svg"
+        alt="Speechmatics Startup Program"
+        width={128}
+        height={32}
+      />
+    </a>
+  );
+}
+
 /**
  * `compact` is the home footer, composed the way fora.so composes its own:
  * on a desk, the brand and its contact on the left, three link columns on the
@@ -175,6 +195,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
               <p className="mt-1">
                 {LEGAL_ENTITY.name} · CNPJ {LEGAL_ENTITY.taxId} · {LEGAL_ENTITY.address}
               </p>
+              <StartupProgramBadge className="mx-auto mt-4 lg:mx-0" />
             </div>
             <div className="flex flex-wrap justify-center gap-x-6 text-caption">
               <Link href="/privacidade" prefetch={false} className={cn(LINK, "text-caption")}>
@@ -263,6 +284,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
             <p className="mt-2">
               {LEGAL_ENTITY.name} · CNPJ {LEGAL_ENTITY.taxId} · {LEGAL_ENTITY.address}
             </p>
+            <StartupProgramBadge className="mt-4" />
           </div>
           <div className="flex flex-wrap gap-x-6 text-caption">
             <Link href="/privacidade" prefetch={false} className={cn(LINK, "text-caption")}>
