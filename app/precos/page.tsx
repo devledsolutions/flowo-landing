@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const equipe = findPlan(plans, "equipe");
   return buildMetadata({
     title: "Planos e Preços para Barbearias",
-    description: `Planos para barbearias: Solo ${metaPrice(solo)}/mês, Equipe ${metaPrice(equipe)}/mês e Empresarial sob consulta. A Flowo atende no WhatsApp e marca na agenda. Pagamento pela Flowo é opcional. Sem fidelidade.`,
+    description: `Planos para barbearias: Solo ${metaPrice(solo)}/mês, Equipe ${metaPrice(equipe)}/mês e Empresarial sob consulta. Teste 14 dias grátis, sem cartão. A Flowo atende no WhatsApp e marca na agenda. Sem fidelidade.`,
     path: "/precos",
   });
 }

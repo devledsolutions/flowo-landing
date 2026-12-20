@@ -162,7 +162,7 @@ const objections = [
   {
     question: "Tem teste grátis ou fidelidade?",
     answer:
-      "Não há teste automático. Para clientes elegíveis dos planos Solo ou Equipe, a equipe pode liberar uma avaliação assistida de 14 dias, sem cartão, renovação ou cobrança automática. A assinatura não tem fidelidade.",
+      "Teste grátis tem: toda barbearia nova usa a Flowo por 14 dias sem pagar, direto no cadastro e sem cartão. Os 14 dias começam quando você liga o WhatsApp, e nada é cobrado no fim. Fidelidade não tem: se assinar, você cancela quando quiser.",
   },
   {
     question: "A IA trabalha sem supervisão?",
@@ -603,7 +603,7 @@ export function SalesCampaignPage({ plans = PLANS }: { plans?: readonly Plan[] }
             </div>
             <p className="mt-6 text-center text-caption text-muted-ink">
               Mensal ou anual · 2 meses grátis no anual · sem fidelidade ·
-              avaliação assistida para clientes elegíveis
+              14 dias grátis, sem cartão
             </p>
           </div>
         </section>

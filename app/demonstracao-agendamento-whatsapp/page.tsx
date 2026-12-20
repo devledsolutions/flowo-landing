@@ -193,7 +193,7 @@ export default function DemonstracaoAgendamentoWhatsappPage() {
                     properties={{ page: PATH, placement: "demo_hero", destination: "dashboard_signup", intent: "start_now" }}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-label font-semibold text-cream transition-colors hover:bg-ink/90"
                   >
-                    Criar minha conta
+                    Testar 14 dias grátis
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </TrackedLink>
                   <TrackedLink

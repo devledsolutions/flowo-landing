@@ -23,8 +23,8 @@ export function PricingCTA() {
           Enquanto você corta, a IA atende.
         </h2>
         <p className="mx-auto mt-4 max-w-measure text-lead text-muted-ink">
-          Assine, conecte seu WhatsApp e os próximos horários são marcados sem
-          você largar a tesoura.
+          Crie sua conta, ligue o WhatsApp e teste 14 dias grátis. Sem cartão,
+          e nada é cobrado no fim.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <TrackedLink
@@ -38,7 +38,7 @@ export function PricingCTA() {
             }}
             className={`${CTA_BASE} bg-ink text-cream hover:bg-ink-strong`}
           >
-            Começar agora
+            Testar 14 dias grátis
           </TrackedLink>
           <LeadCaptureModal>
             <button

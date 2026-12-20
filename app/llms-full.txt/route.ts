@@ -109,7 +109,7 @@ Matriz comercial: Solo atende 1 profissional e até 200 agendamentos por mês; i
 
 No calendário, o Google sincroniza nos dois sentidos. Apple e Outlook recebem os compromissos criados ou alterados na Flowo.
 
-Assinar pelo site é pago desde o início. A equipe pode conceder uma avaliação assistida de 14 dias a clientes elegíveis dos planos Solo ou Equipe. A concessão é manual, não exige cartão, não renova e não gera cobrança automática. Não há pagamento antecipado ou sinal para reservar. Dinheiro e maquininha própria continuam válidos; pagamentos integrados dependem de ativação opcional.
+Todo cadastro novo pelo site começa com um teste grátis de 14 dias, sem cartão. Os 14 dias começam quando a barbearia liga o WhatsApp. Nada é cobrado no fim do teste: para continuar, a barbearia escolhe um plano e paga. É um teste por barbearia. Não há pagamento antecipado ou sinal para reservar. Dinheiro e maquininha própria continuam válidos; pagamentos integrados dependem de ativação opcional.
 
 ## Flowo Recupera
 

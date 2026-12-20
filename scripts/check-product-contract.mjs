@@ -12,11 +12,13 @@ const expect = (condition, message) => {
   if (!condition) errors.push(message);
 };
 
-expect(contract.version === "2026-10-29.1", "contract version is stale");
+expect(contract.version === "2026-12-20.1", "contract version is stale");
 expect(contract.positioning.headline.includes("tem horário hoje?"), "positioning headline drifted");
 expect(contract.trial.durationDays === 14, "trial duration must remain 14 days");
-expect(contract.trial.requiresCard === false, "assisted trial must not require a card");
-expect(contract.trial.autoRenew === false, "assisted trial must not auto-renew");
+expect(contract.trial.requiresCard === false, "trial must not require a card");
+expect(contract.trial.autoRenew === false, "trial must not auto-renew");
+expect(contract.trial.mode === "self_service", "trial must be self-service at signup");
+expect(contract.trial.startsAfter === "whatsapp_connected", "trial must start when WhatsApp is connected");
 expect(contract.onboarding.paymentsRequiredForOnboarding === false, "payments must stay optional during onboarding");
 expect(contract.cancellation.web === "manage_in_flowo", "web cancellation authority drifted");
 expect(contract.cancellation.appStore === "manage_in_store", "App Store cancellation authority drifted");
@@ -40,7 +42,7 @@ for (const [plan, values] of Object.entries(expected)) {
 expect(!pricing.includes("monthly: 249") && !pricing.includes("monthly: 549"), "old public prices remain in pricing data");
 expect(pricing.includes("Pagamentos integrados opcionais"), "optional payment capability disappeared");
 const pricingSection = fs.readFileSync(path.join(root, "components", "home-pricing-section.tsx"), "utf8");
-expect(pricingSection.includes("14 dias"), "assisted trial copy disappeared");
+expect(pricingSection.includes("14 dias"), "free trial copy disappeared");
 
 // The plan recommendation runs in the browser, so it cannot import the contract.
 // Its limits are read as text here and compared with the contract at build time.

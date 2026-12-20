@@ -5,8 +5,8 @@ import { Calendar, MessageCircle, Shield, Star, Users } from 'lucide-react'
  * Public commercial contract for the landing site. Solo and Equipe have
  * published prices. Empresarial is sales-assisted and deliberately carries no
  * public price; its negotiated value exists only in the authenticated product.
- * The public/default journey is pay-first. Sales can manually grant one
- * cardless 14-day assisted evaluation to eligible Solo or Equipe customers.
+ * Every new signup gets one free 14-day trial per barbershop: no card, the
+ * days start when WhatsApp is connected, and nothing is charged at the end.
  * Any component or JSON-LD that shows a price MUST import from here.
  */
 
@@ -201,8 +201,7 @@ export function hasPublishedPrice(plan: Plan): plan is PublishedPricePlan {
 
 /* ------------------------------------------------------------------ */
 /* Legacy shape kept so existing components compile until the redesign
-   replaces them. Values are corrected; the assisted evaluation is
-   sales-granted and must never be presented as an automatic trial.  */
+   replaces them.  */
 /* ------------------------------------------------------------------ */
 
 export const pricingPlans = PLANS.filter(hasPublishedPrice).map((plan) => ({

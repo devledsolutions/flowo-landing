@@ -539,10 +539,10 @@ export function ImplementationLanding({ soloPlan = getPlan("solo") }: { soloPlan
       <section className={styles.pricingProof}>
         <div>
           <small>RISCO REDUZIDO, SEM PROMESSA VAZIA</small>
-          <h2>Jornada pública paga. Liberdade para sair.</h2>
+          <h2>14 dias grátis. Liberdade para sair.</h2>
           <p>
-            Não há fidelidade. Clientes elegíveis do Solo ou Equipe podem
-            receber uma avaliação assistida de 14 dias, concedida manualmente.
+            Sem cartão e sem fidelidade. Os 14 dias começam quando você liga o
+            WhatsApp, e nada é cobrado no fim.
           </p>
         </div>
         <div className={styles.priceCard}>

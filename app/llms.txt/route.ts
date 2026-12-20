@@ -51,7 +51,7 @@ ${planLines}
 - Equipe: até 3 profissionais na agenda em 1 unidade, comissão da equipe, agendamentos ilimitados, remarcação no WhatsApp, calendários externos e suporte por e-mail e WhatsApp.
 - Empresarial: profissionais e unidades sem limite publicado, contratação assistida e suporte por e-mail, WhatsApp e telefone.
 - A sincronização bidirecional de calendário está disponível no Google. Apple e Outlook recebem os compromissos da Flowo.
-- Assinar pelo site é pago desde o início. A equipe pode conceder uma avaliação assistida de 14 dias a clientes elegíveis de Solo ou Equipe; ela é manual, não exige cartão, não renova e não cobra automaticamente.
+- Todo cadastro novo pelo site começa com 14 dias grátis, sem cartão. Os 14 dias começam quando a barbearia liga o WhatsApp. Nada é cobrado no fim; para continuar, a barbearia escolhe um plano e paga. É um teste por barbearia.
 
 ## Core pages
 - [Home](${SITE_URL}/)

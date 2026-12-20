@@ -61,14 +61,14 @@ export function CommercialHero({
               </Link>
             </div>
             <p className="mt-4 text-caption text-muted-ink">
-              Já decidiu?{" "}
+              Ou{" "}
               <a
                 href={SIGNUP_URL}
                 className="font-semibold text-ink underline underline-offset-4"
               >
-                Começar agora
+                teste 14 dias grátis
               </a>
-              .
+              , sem cartão.
             </p>
           </div>
           <ProductPreview kind={preview} />
@@ -229,7 +229,7 @@ export function CommercialCta({
               href={SIGNUP_URL}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 py-3 text-label font-semibold text-cream transition-opacity duration-200 hover:opacity-90"
             >
-              Começar agora
+              Testar 14 dias grátis
               <ArrowRight aria-hidden className="h-4 w-4" />
             </a>
             <Link

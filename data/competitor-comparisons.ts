@@ -97,7 +97,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 79,90/mês" },
     ],
     priceSummary:
-      `O Flowo começa em ${SOLO_MONTHLY_NOW}. A jornada pública é paga; a equipe pode conceder uma avaliação assistida de 14 dias a clientes elegíveis do Solo ou Equipe. O AppBarber publica R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, com faixas maiores conforme o número de profissionais, e teste grátis de 30 dias. Confirme as condições vigentes.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. Toda barbearia nova testa 14 dias grátis, sem cartão, e nada é cobrado no fim. O AppBarber publica R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, com faixas maiores conforme o número de profissionais, e teste grátis de 30 dias. Confirme as condições vigentes.`,
     keyDifferences: [
       "No Flowo, a IA no WhatsApp faz parte do produto principal.",
       "No AppBarber, o aplicativo é um dos canais centrais para clientes e profissionais.",
@@ -219,7 +219,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 76/mês no anual" },
     ],
     priceSummary:
-      `O Flowo começa em ${SOLO_MONTHLY_NOW}, com a IA do WhatsApp incluída. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. A Trinks publica R$ 76/mês no plano anual e R$ 110/mês no mensal para 1 a 2 profissionais, sem taxa de adesão e com teste de 5 dias. O Trinks IA é cobrado à parte, a partir de R$ 199/mês por 300 créditos. Confirme a composição final com a Trinks.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}, com a IA do WhatsApp incluída. Toda barbearia nova testa 14 dias grátis, sem cartão, e nada é cobrado no fim. A Trinks publica R$ 76/mês no plano anual e R$ 110/mês no mensal para 1 a 2 profissionais, sem taxa de adesão e com teste de 5 dias. O Trinks IA é cobrado à parte, a partir de R$ 199/mês por 300 créditos. Confirme a composição final com a Trinks.`,
     keyDifferences: [
       "No Flowo, a IA no WhatsApp vem no plano contratado.",
       "Na Trinks, a IA do WhatsApp é um contrato separado, cobrado por créditos.",
@@ -258,7 +258,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. A avaliação assistida de 14 dias pode ser concedida manualmente a clientes elegíveis do Solo ou Equipe; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
         competitor:
           "R$ 76/mês no anual e R$ 110/mês no mensal para 1 a 2 profissionais, demais faixas sob consulta. Sem taxa de adesão, teste de 5 dias e vários recursos como itens adicionais.",
       },
@@ -350,7 +350,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "Básico grátis; app a R$ 299" },
     ],
     priceSummary:
-      `O Flowo começa em ${SOLO_MONTHLY_NOW}. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. O BestBarbers publica um plano básico gratuito e o plano App Exclusivo a partir de R$ 299/mês. Confirme os recursos e equipamentos da proposta vigente.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. Toda barbearia nova testa 14 dias grátis, sem cartão, e nada é cobrado no fim. O BestBarbers publica um plano básico gratuito e o plano App Exclusivo a partir de R$ 299/mês. Confirme os recursos e equipamentos da proposta vigente.`,
     keyDifferences: [
       "No Flowo, o cliente pode conversar e agendar no WhatsApp sem baixar um aplicativo.",
       "O BestBarbers diferencia sua oferta com app próprio, clube de assinaturas, notificações push e totem opcional.",
@@ -396,7 +396,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; IA no WhatsApp incluída e sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; IA no WhatsApp incluída e sem fidelidade.`,
         competitor:
           "Plano básico gratuito e App Exclusivo a partir de R$ 299/mês. O app com a marca da barbearia leva em média 15 a 30 dias úteis para ser publicado, conforme a aprovação da Apple e do Google.",
       },
@@ -538,7 +538,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; IA no WhatsApp incluída.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; IA no WhatsApp incluída.`,
         competitor:
           "Plano gratuito, Pro por R$ 59,90/mês, WhatsApp por R$ 99,00/mês e Enterprise por R$ 139,90/mês, todos para 2 profissionais; complementos disponíveis em qualquer plano.",
       },
@@ -647,7 +647,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
         competitor:
           "R$ 88,90/mês no anual e R$ 99,90/mês no mensal para 1 a 2 profissionais; faixas maiores sob consulta e vários recursos vendidos à parte.",
       },
@@ -835,11 +835,11 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
     snapshotQuestion: "Você quer começar pela IA ou montar a gestão com módulos opcionais?",
     snapshotRows: [
       { criterion: "Arquitetura", flowo: "IA incluída", competitor: "Gestão-base + módulos" },
-      { criterion: "Como avaliar", flowo: "Avaliação assistida de 14 dias a elegíveis", competitor: "Teste de 7 dias" },
+      { criterion: "Como avaliar", flowo: "Teste grátis de 14 dias, sem cartão", competitor: "Teste de 7 dias" },
       { criterion: "Preço", flowo: `Público, desde ${SOLO_MONTHLY_NOW}`, competitor: "Sob proposta" },
     ],
     priceSummary:
-      `O Flowo publica Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês; o Empresarial é sob consulta. A avaliação assistida de 14 dias pode ser concedida a clientes elegíveis do Solo ou Equipe. O Barva não publica preço em reais: são sete dias de teste e uma proposta montada por profissionais que atendem e módulos escolhidos.`,
+      `O Flowo publica Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês; o Empresarial é sob consulta. Toda barbearia nova testa 14 dias grátis, sem cartão. O Barva não publica preço em reais: são sete dias de teste e uma proposta montada por profissionais que atendem e módulos escolhidos.`,
     keyDifferences: [
       "A recepção com IA no WhatsApp está incluída nos três planos Flowo.",
       "No Barva, a gestão completa é obrigatória e as IAs de atendimento e recuperação são módulos opcionais.",
@@ -871,14 +871,14 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Como avaliar antes de contratar",
         flowo:
-          "A jornada pública é paga. A equipe pode conceder uma avaliação assistida de 14 dias, sem cartão, a clientes elegíveis do Solo ou Equipe.",
+          "Teste grátis de 14 dias direto no cadastro, sem cartão. Os 14 dias começam quando o WhatsApp é ligado, e nada é cobrado no fim.",
         competitor:
           "Telas do sistema, vídeo, demonstração guiada, proposta personalizada e teste grátis de sete dias com todas as funcionalidades liberadas.",
       },
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta, IA incluída e sem fidelidade. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta, IA incluída e sem fidelidade. Teste grátis de 14 dias, sem cartão, para toda barbearia nova.`,
         competitor:
           "Preço sob proposta, montada pelo número de profissionais que atendem e pelos módulos escolhidos. A gestão-base é obrigatória e as IAs são opcionais.",
       },
@@ -897,7 +897,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         question: "Qual deles permite testar antes?",
         answer:
-          "O Barva divulga sete dias de teste grátis. No Flowo, a jornada pública é paga; a equipe pode conceder manualmente uma avaliação assistida de 14 dias a clientes elegíveis do Solo ou Equipe.",
+          "O Barva divulga sete dias de teste grátis. No Flowo, toda barbearia nova testa 14 dias grátis, sem cartão. Os 14 dias começam quando o WhatsApp é ligado, e nada é cobrado no fim.",
       },
       {
         question: "Como comparar o preço de Flowo e Barva?",
@@ -961,7 +961,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 59/mês" },
     ],
     priceSummary:
-      `O Flowo começa em ${SOLO_MONTHLY_NOW}. A jornada pública é paga; clientes elegíveis do Solo ou Equipe podem receber uma avaliação assistida de 14 dias. A Opero publica quatro planos de R$ 59 a R$ 299/mês, com 25% de desconto no anual e teste de sete dias sem cartão. Confira quantos profissionais e quantas notificações cada plano cobre.`,
+      `O Flowo começa em ${SOLO_MONTHLY_NOW}. Toda barbearia nova testa 14 dias grátis, sem cartão, e nada é cobrado no fim. A Opero publica quatro planos de R$ 59 a R$ 299/mês, com 25% de desconto no anual e teste de sete dias sem cartão. Confira quantos profissionais e quantas notificações cada plano cobre.`,
     keyDifferences: [
       "As duas plataformas incluem IA no WhatsApp ligada à agenda por profissional em todos os planos publicados.",
       "O Flowo não cobra sinal para reservar e deixa o pagamento integrado como opção depois do atendimento.",
@@ -1000,7 +1000,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Avaliação assistida de 14 dias pode ser concedida a elegíveis do Solo ou Equipe; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
         competitor:
           "Planos de R$ 59, R$ 99, R$ 179 e R$ 299/mês, com desconto de 25% no anual. Cada plano define quantos profissionais, unidades e notificações de WhatsApp entram. Teste de sete dias sem cartão.",
       },

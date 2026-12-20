@@ -126,16 +126,16 @@ export function PricingCard({ plan, cycle, experimentVariant }: PricingCardProps
               intent: "start_plan",
               billing_cycle: cycle,
             }}
-            aria-label={`Começar agora no plano ${plan.name}`}
+            aria-label={`Testar 14 dias grátis no plano ${plan.name}`}
             className={cn(CTA_BASE, "bg-ink text-cream hover:bg-ink-strong")}
           >
-            Começar agora
+            Testar 14 dias grátis
           </TrackedLink>
         )}
         <p className="mt-3 text-center text-caption text-muted-ink">
           {plan.salesLed
             ? "Contratação e ativação acompanhadas pelo time Flowo"
-            : "Sem fidelidade. Cancele quando quiser"}
+            : "Sem cartão. Nada é cobrado no fim do teste"}
         </p>
       </div>
 
