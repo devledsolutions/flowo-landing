@@ -61,7 +61,7 @@ const PLAN_QUESTION_WHATSAPP_URL = buildWhatsAppUrl(
 const purchaseFacts = [
   ["API oficial do WhatsApp", "A Devled, que faz a Flowo, é Provedor de Tecnologia verificado pela Meta."],
   ["A gente configura com você", "Serviços, equipe, horários e respostas são revisados antes da ativação."],
-  ["14 dias para clientes elegíveis", "A avaliação assistida não pede cartão nem renova automaticamente."],
+  ["14 dias grátis, sem cartão", "Os 14 dias começam quando você liga o WhatsApp. Nada é cobrado no fim."],
   ["Você pode cancelar", "Cancele no Flowo ou na loja onde assinou, sem multa de fidelidade."],
 ] as const;
 
@@ -238,7 +238,7 @@ export default function HomePricingSection({ plans = PLANS }: { plans?: readonly
                     }}
                     className={highlighted ? CTA_PRIMARY : CTA_SECONDARY}
                   >
-                    Criar minha conta
+                    Testar 14 dias grátis
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </TrackedLink>
                 ) : null}

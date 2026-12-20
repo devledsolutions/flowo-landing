@@ -81,7 +81,7 @@ const compactFlowoLinks = [
 
 const compactContaLinks = [
   { href: APP_URL, label: "Entrar" },
-  { href: SIGNUP_URL, label: "Criar minha conta" },
+  { href: SIGNUP_URL, label: "Testar 14 dias grátis" },
 ];
 
 const LINK =
@@ -271,7 +271,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                   href={SIGNUP_URL}
                   className="flex min-h-11 items-center rounded-sm text-sm font-medium text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
                 >
-                  Começar agora
+                  Testar 14 dias grátis
                 </a>
               </li>
             </ul>

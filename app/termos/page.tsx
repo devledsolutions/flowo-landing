@@ -141,11 +141,16 @@ const sections: LegalSection[] = [
           O preço público inicial exibido no site é {soloPrice} por mês ou{" "}
           {soloAnnualPrice} por ano para o plano Solo e {equipePrice} por mês ou{" "}
           {equipeAnnualPrice} por ano para o plano Equipe, salvo atualização,
-          oferta ou contrato específico. O Empresarial é sob consulta. Em casos
-          elegíveis, a Flowo pode liberar uma avaliação assistida de 14 dias,
-          sem cartão e sem renovação automática, somente para Solo ou Equipe.
-          A proposta ou checkout informa preço aceito, ciclo, limites e eventual
+          oferta ou contrato específico. O Empresarial é sob consulta. A
+          proposta ou checkout informa preço aceito, ciclo, limites e eventual
           data de renovação.
+        </p>
+        <p>
+          Toda barbearia que cria uma conta nova pelo site recebe um teste
+          grátis de 14 dias, uma única vez por barbearia. O teste não pede
+          cartão e começa quando o WhatsApp da barbearia é conectado. Nada é
+          cobrado ao fim do teste e não há renovação automática. Para continuar
+          usando depois do teste, é preciso escolher um plano e pagar.
         </p>
         <p>
           Quando a assinatura é contratada no aplicativo, o preço, o ciclo e as

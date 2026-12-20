@@ -44,8 +44,8 @@ EXPECTED_CTA_PATHS = {
 BANNED_COPY = (
     "r$ 197",
     "r$197",
-    "teste grátis",
-    "teste gratis",
+    "avaliação assistida",
+    "não há teste automático",
     "jan/2025",
 )
 

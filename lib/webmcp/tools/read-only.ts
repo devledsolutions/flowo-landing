@@ -63,7 +63,7 @@ export const verPlanos = defineTool({
   name: "ver_planos",
   title: "Ver planos e preços da Flowo",
   description:
-    "Mostra os planos da Flowo (Solo, Equipe e Empresarial), com preços em reais para contratação pelo site, o que cada plano inclui e até quando os preços valem. Use para preço, limite de profissionais ou diferença entre planos. O Empresarial não tem preço público: ofereça falar_com_vendas.",
+    "Mostra os planos da Flowo (Solo, Equipe e Empresarial), com preços em reais para contratação pelo site, o que cada plano inclui e até quando os preços valem. O link de contratação abre o cadastro, que começa com 14 dias grátis e sem cartão. Use para preço, teste grátis, limite de profissionais ou diferença entre planos. O Empresarial não tem preço público: ofereça falar_com_vendas.",
   input: z.object({
     plano: z
       .enum(["solo", "equipe", "empresarial"], { error: "Use solo, equipe ou empresarial." })

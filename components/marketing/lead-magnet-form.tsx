@@ -151,7 +151,7 @@ export function LeadMagnetForm({
           consent: deliveryConsent,
           salesContactRequestChannels: trialInterest ? ["email"] : undefined,
           salesContactRequestMessage: trialInterest
-            ? `Interesse em avaliação assistida após receber o material ${resourceId}.`
+            ? `Quer ajuda para começar o teste grátis de 14 dias após receber o material ${resourceId}.`
             : undefined,
           emailMarketingConsent,
           smsMarketingConsent: Boolean(normalizedPhone) && smsMarketingConsent,
@@ -240,8 +240,8 @@ export function LeadMagnetForm({
           <p>{successDescription}</p>
           {showTrialInterest && trialInterest ? (
             <p className={styles.successFollowup}>
-              Registramos seu interesse na avaliação assistida. A equipe pode
-              responder pelo e-mail informado para explicar os próximos passos.
+              Registramos seu pedido de ajuda com o teste grátis. Nosso time
+              responde pelo e-mail informado para explicar os próximos passos.
             </p>
           ) : null}
         </div>
@@ -379,8 +379,8 @@ export function LeadMagnetForm({
             type="checkbox"
           />
           <span>
-            Quero saber se minha barbearia pode fazer uma avaliação assistida de
-            14 dias. A equipe responde pelo e-mail informado.
+            Quero ajuda do nosso time para começar o teste grátis de 14 dias.
+            Respondemos pelo e-mail informado.
           </span>
         </label>
       ) : null}

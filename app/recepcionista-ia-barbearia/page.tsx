@@ -32,7 +32,7 @@ const faq = [
   {
     question: "O Flowo tem período de teste?",
     answer:
-      "Não há teste automático. Nos planos Solo e Equipe, a equipe Flowo pode liberar uma avaliação assistida de 14 dias, sem cartão e sem cobrança automática.",
+      "Sim. Toda barbearia nova testa a Flowo por 14 dias grátis, direto no cadastro. Não pedimos cartão. Os 14 dias começam quando você liga o WhatsApp, e nada é cobrado no fim.",
   },
 ];
 

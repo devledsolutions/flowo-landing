@@ -136,7 +136,7 @@ export default function Navbar({ overInk = false }: { overInk?: boolean }) {
                 ink ? "bg-white/80 text-[rgb(1,16,29)] hover:bg-white" : "bg-ink text-cream hover:bg-ink/90"
               )}
             >
-              Criar minha conta
+              Testar 14 dias grátis
             </TrackedLink>
           </div>
 
@@ -234,7 +234,7 @@ export default function Navbar({ overInk = false }: { overInk?: boolean }) {
                 className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-6 text-label font-semibold text-cream transition-colors duration-200 hover:bg-ink/90"
                 onClick={closeMenu}
               >
-                Criar minha conta
+                Testar 14 dias grátis
               </TrackedLink>
               <TrackedLink
                 href={WHATSAPP_URL}

@@ -283,7 +283,7 @@ export const recomendarPlano = defineTool({
         : {
             tipo: "link",
             url: agentSignupUrl(plan, undefined, "recomendar_plano"),
-            explicacao: "Abre o cadastro com o plano indicado já marcado. A pessoa confirma o plano antes de pagar.",
+            explicacao: "Abre o cadastro com o plano indicado já marcado. O cadastro começa com 14 dias grátis, sem cartão. A pessoa só paga se quiser continuar depois do teste.",
           };
     return {
       dados: {

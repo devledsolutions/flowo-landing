@@ -2,7 +2,10 @@
 
 import { ArrowRight } from "@/components/icons/flowo-icons";
 import { TrackedLink } from "@/components/analytics/tracked-link";
+import { buildSignupUrl } from "@/components/cta-links";
 import { useWebsiteExperiment } from "@/hooks/use-website-experiment";
+
+const HERO_TRIAL_URL = buildSignupUrl({ campaign: "homepage", content: "hero_trial" });
 
 /**
  * `fora` is the home hero: one centred 14px lead and a single light pill CTA,
@@ -39,6 +42,18 @@ export function HeroExperimentCopy({ align = "start" }: { align?: "start" | "cen
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </TrackedLink>
         </div>
+        <p className="mt-4 text-caption text-muted-ink motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both motion-safe:duration-[600ms] motion-safe:delay-[240ms]">
+          Ou{" "}
+          <TrackedLink
+            href={HERO_TRIAL_URL}
+            event="CTA Clicked"
+            properties={{ ...props, placement: "hero_trial", destination: "dashboard_signup", intent: "start_trial" }}
+            className="font-semibold text-ink underline underline-offset-4"
+          >
+            teste 14 dias grátis
+          </TrackedLink>
+          , sem cartão.
+        </p>
       </>
     );
   }

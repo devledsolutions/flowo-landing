@@ -153,7 +153,7 @@ function buildFaqItems(plans: readonly Plan[]) {
   {
     question: "Quanto custa?",
     answer:
-      `Os planos mensais são Solo ${soloPrice} e Equipe ${equipePrice}. O Empresarial é sob consulta. Sem fidelidade. Clientes elegíveis de Solo ou Equipe podem receber uma avaliação assistida de 14 dias, sem cartão e sem cobrança automática.`,
+      `Os planos mensais são Solo ${soloPrice} e Equipe ${equipePrice}. O Empresarial é sob consulta. Sem fidelidade. Toda barbearia nova testa 14 dias grátis, sem cartão. Os 14 dias começam quando você liga o WhatsApp, e nada é cobrado no fim.`,
   },
 ] as const;
 }

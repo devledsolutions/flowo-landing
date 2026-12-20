@@ -71,7 +71,7 @@ describe("calculator tools (golden inputs)", () => {
     expect(data.proximo_passo.tipo).toBe("link");
     expect(new URL(data.proximo_passo.url ?? "").searchParams.get("plan")).toBe("equipe");
     expect((data.proximo_passo as { explicacao?: string }).explicacao).toBe(
-      "Abre o cadastro com o plano indicado já marcado. A pessoa confirma o plano antes de pagar.",
+      "Abre o cadastro com o plano indicado já marcado. O cadastro começa com 14 dias grátis, sem cartão. A pessoa só paga se quiser continuar depois do teste.",
     );
   });
 

@@ -10,9 +10,9 @@ export function PricingHeader() {
         para a sua barbearia
       </h1>
       <p className="mx-auto mt-5 max-w-measure text-lead text-muted-ink">
-        Todos os planos vêm com a IA atendendo no WhatsApp, lembretes com
-        confirmação automática e comandas. PIX e cartão integrados são
-        opcionais. Sem fidelidade.
+        Comece com 14 dias grátis. Todos os planos vêm com a IA atendendo no
+        WhatsApp, lembretes com confirmação automática e comandas. PIX e cartão
+        integrados são opcionais. Sem fidelidade.
       </p>
     </header>
   );

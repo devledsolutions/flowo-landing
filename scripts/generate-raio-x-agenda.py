@@ -717,7 +717,7 @@ def next_step(c: canvas.Canvas) -> None:
     base.label(c, "Condições transparentes", M + 16, 270)
     base.paragraph(
         c,
-        "Não há teste automático no site. Em casos elegíveis, a equipe pode oferecer uma avaliação assistida de 14 dias nos planos Solo ou Equipe. Pagamentos integrados são opcionais e acontecem depois do atendimento.",
+        "Teste grátis de 14 dias, direto no cadastro e sem cartão. Os 14 dias começam quando você liga o WhatsApp, e nada é cobrado no fim. Pagamentos integrados são opcionais e acontecem depois do atendimento.",
         M + 16,
         244,
         CONTENT_W - 32,

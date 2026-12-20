@@ -1,7 +1,8 @@
 /**
  * Shared CTA destinations for the hero/nav slice.
- * The public journey is pay-first: the primary CTA goes straight to app signup.
- * Assisted evaluations are granted only by sales, never through this link.
+ * Every new signup starts a free 14-day trial in the app (no card; the days
+ * start when the shop connects WhatsApp), so the primary CTA goes straight to
+ * app signup.
  */
 import { PUBLIC_ENVIRONMENT } from "@/lib/environment";
 

@@ -8,7 +8,10 @@ import {
   LeadMagnetForm,
   type LeadMagnetConfig,
 } from "@/components/marketing/lead-magnet-form";
+import { buildSignupUrl } from "@/components/cta-links";
 import styles from "./growth-tool-landing.module.css";
+
+const TRIAL_SIGNUP_URL = buildSignupUrl({ campaign: "growth_tool", content: "trial_section" });
 
 export type GrowthToolKind =
   | "time"
@@ -203,7 +206,7 @@ export function GrowthToolLanding({ content }: { content: GrowthToolContent }) {
         {isCampaign ? (
           <section
             className={styles.trialSection}
-            id="avaliacao-assistida"
+            id="teste-gratis"
             aria-labelledby="trial-title"
           >
             <div className={styles.trialIntro}>
@@ -212,21 +215,16 @@ export function GrowthToolLanding({ content }: { content: GrowthToolContent }) {
             </div>
             <div className={styles.trialBody}>
               <p>
-                Depois de usar o material, dá para pedir 14 dias de teste
-                acompanhado nos planos Solo ou Equipe. A equipe da Flowo
-                configura com você e libera o período depois de uma conversa.
+                Depois de usar o material, teste a Flowo por 14 dias grátis.
+                Crie a conta e ligue o WhatsApp da barbearia.
               </p>
               <ul>
-                <li>Liberado pela equipe, depois de uma conversa.</li>
-                <li>Sem cartão, renovação ou cobrança automática.</li>
-                <li>Você decide se quer seguir depois da avaliação.</li>
+                <li>Sem cartão.</li>
+                <li>Os 14 dias começam quando você liga o WhatsApp.</li>
+                <li>Nada é cobrado no fim. Se quiser continuar, escolhe um plano.</li>
               </ul>
-              <a
-                className={styles.trialCta}
-                data-lead-magnet-cta="true"
-                href="#material"
-              >
-                Receber o material e indicar meu interesse
+              <a className={styles.trialCta} href={TRIAL_SIGNUP_URL}>
+                Testar 14 dias grátis
               </a>
             </div>
           </section>

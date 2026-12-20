@@ -17,7 +17,7 @@ import { getLivePlans } from "@/lib/live-pricing";
 export const metadata = buildMetadata({
   title: "Flowo | IA no WhatsApp e Gestão para Barbearias",
   description:
-    "“Tem horário hoje?” A Flowo responde. Você continua atendendo. Ela consulta a agenda de cada barbeiro e confirma o agendamento pelo WhatsApp.",
+    "“Tem horário hoje?” A Flowo responde. Ela consulta a agenda de cada barbeiro e confirma pelo WhatsApp. Teste 14 dias grátis, sem cartão.",
   path: "/",
   absoluteTitle: true,
 });

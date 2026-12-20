@@ -28,7 +28,7 @@ export default function OnboardingClose() {
       className="on-ink relative z-10 h-[582px] lg:h-[910px]"
     >
       <div className="relative mx-auto h-full w-full max-w-[1080px] px-6 lg:px-0">
-        <div className={`${APPEAR} absolute left-6 top-[104px] z-[1] w-[calc(100%-3rem)] max-w-[342px] lg:left-0 lg:top-[204px] lg:w-[344px]`}>
+        <div className={`${APPEAR} absolute left-6 top-[104px] z-30 w-[calc(100%-3rem)] max-w-[342px] lg:left-0 lg:top-[204px] lg:w-[344px]`}>
           <h2 className="text-[32px] font-semibold leading-[1.34] tracking-[-0.025em] text-ink-strong lg:text-[40px] lg:leading-[1.35]">
             A gente configura com você.
           </h2>
@@ -47,11 +47,12 @@ export default function OnboardingClose() {
             }}
             className="mt-12 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-cream transition-colors hover:bg-ink/90"
           >
-            Criar minha conta
+            Testar 14 dias grátis
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </TrackedLink>
           <p className="mt-5 text-caption text-muted-ink">
-            Sem fidelidade. Avaliação assistida de 14 dias para clientes elegíveis.
+            Sem cartão. Os 14 dias começam quando você liga o WhatsApp. Nada é
+            cobrado no fim.
           </p>
         </div>
 
