@@ -29,7 +29,8 @@ function buildHelpEntries(plans: readonly Plan[]): HelpEntry[] {
     answer: (
       <>
         {priceAnswer(solo)} e {priceAnswer(equipe)}. O Empresarial é sob consulta, com proposta e implantação
-        acompanhadas. No Equipe, o anual equivale a dez mensalidades.{" "}
+        acompanhadas. No plano anual dos planos públicos você paga o equivalente
+        a 10 meses, com 2 meses grátis.{" "}
         <Link
           href="/precos"
           className="font-medium text-ink underline underline-offset-2"

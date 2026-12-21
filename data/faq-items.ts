@@ -38,7 +38,7 @@ export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   },
   {
     question: "Quanto custa o Flowo?",
-    answer: `São três planos: Solo ${monthlyPricePhrase(solo)}/mês, Equipe ${monthlyPricePhrase(equipe)}/mês e Empresarial sob consulta, com proposta e implantação acompanhadas. O Solo anual custa ${annualPriceText(solo)}/ano. No Equipe, o anual equivale a dez mensalidades. Sem fidelidade.`,
+    answer: `São três planos: Solo ${monthlyPricePhrase(solo)}/mês, Equipe ${monthlyPricePhrase(equipe)}/mês e Empresarial sob consulta, com proposta e implantação acompanhadas. No plano anual você leva 2 meses grátis (o Solo, por exemplo, sai por ${annualPriceText(solo)}/ano). Sem fidelidade.`,
     category: "Planos"
   },
   {
@@ -73,7 +73,7 @@ export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   },
   {
     question: "Como funciona a assinatura? Tem fidelidade?",
-    answer: "A assinatura é mensal ou anual (o desconto de dois meses vale para o Equipe anual) e começa a valer assim que você contrata. Se contratou pelo site, cancele em Configurações > Plano; se assinou no app, gerencie na App Store ou no Google Play. O cancelamento ao fim do período mantém o acesso até a data já paga. Isso não desconecta o WhatsApp: para pausar a Bia ou desconectar o canal, use Configurações > Integrações > WhatsApp oficial. Não há reembolso automático; pedidos seguem o checkout ou a loja responsável e a legislação aplicável.",
+    answer: "A assinatura é mensal ou anual (no anual você leva 2 meses grátis) e começa a valer assim que você contrata. Se contratou pelo site, cancele em Configurações > Plano; se assinou no app, gerencie na App Store ou no Google Play. O cancelamento ao fim do período mantém o acesso até a data já paga. Isso não desconecta o WhatsApp: para pausar a Bia ou desconectar o canal, use Configurações > Integrações > WhatsApp oficial. Não há reembolso automático; pedidos seguem o checkout ou a loja responsável e a legislação aplicável.",
     category: "Assinatura"
   },
   {

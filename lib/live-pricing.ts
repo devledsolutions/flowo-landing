@@ -1,6 +1,5 @@
 import {
   PLANS,
-  formatBRL,
   hasPublishedPrice,
   type Plan,
   type PublishedPricePlan,
@@ -20,10 +19,10 @@ const MAX_LABEL_LENGTH = 60;
 const TIER_TO_PLAN = { basic: "solo", pro: "equipe" } as const;
 
 export interface PricingAnnouncement {
-  label: string;
-  /** "Solo de R$ 379 por R$ 197" or "Solo de R$ 379 por R$ 197 e Equipe de ...". */
-  summary: string;
-  placesLeft: number | null;
+  /** Solo monthly price in reais, as the checkout charges it today. */
+  soloMonthly: number;
+  /** Equipe price and promotion label, only while Equipe costs less than its list price. */
+  equipePromotion: { monthly: number; label: string } | null;
 }
 
 export interface LivePricing {
@@ -100,20 +99,13 @@ function mergePlan(base: PublishedPricePlan, tier: ParsedTier): PublishedPricePl
 }
 
 function buildAnnouncement(plans: readonly Plan[]): PricingAnnouncement | null {
-  const promoted = plans.filter(hasPublishedPrice).filter((plan) => plan.promotion);
-  if (promoted.length === 0) return null;
-  const summary = promoted
-    .map((plan) => `${plan.name} de ${formatBRL(plan.promotion!.list.monthly)} por ${formatBRL(plan.monthly)}`)
-    .join(" e ");
-  const places = promoted
-    .map((plan) => plan.promotion!.placesLeft)
-    .filter((value): value is number => value !== null && value > 0);
-  // Places are counted per plan, so a single number is only honest when one
-  // plan is on promotion.
+  const published = plans.filter(hasPublishedPrice);
+  const solo = published.find((plan) => plan.id === "solo");
+  if (!solo) return null;
+  const equipe = published.find((plan) => plan.id === "equipe");
   return {
-    label: promoted[0].promotion!.label,
-    summary,
-    placesLeft: promoted.length === 1 && places.length === 1 ? places[0] : null,
+    soloMonthly: solo.monthly,
+    equipePromotion: equipe?.promotion ? { monthly: equipe.monthly, label: equipe.promotion.label } : null,
   };
 }
 
