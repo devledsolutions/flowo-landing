@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { ArrowRight, Check } from "lucide-react";
 import { PricingToggle } from "@/components/pricing/pricing-toggle";
 import {
-  ANNUAL_DISCOUNT_LABEL,
+  annualNote,
   formatBRL,
   planListPriceForCycle,
   planPriceForCycle,
@@ -175,7 +175,7 @@ export default function HomePricingSection({ plans = PLANS }: { plans?: readonly
                 {plan.salesLed
                   ? plan.description
                   : cycle === "yearly"
-                    ? `${formatBRL(plan.annualTotal)} cobrados uma vez ao ano · ${ANNUAL_DISCOUNT_LABEL}`
+                    ? `${formatBRL(plan.annualTotal)} cobrados uma vez ao ano${annualNote(plan)}`
                     : plan.description}
               </p>
 

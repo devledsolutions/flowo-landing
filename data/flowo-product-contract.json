@@ -64,8 +64,8 @@
   "plans": {
     "solo": {
       "name": "Solo",
-      "monthlyPriceCents": 37900,
-      "yearlyPriceCents": 379000,
+      "monthlyPriceCents": 9900,
+      "yearlyPriceCents": 197000,
       "maxProfessionals": 1,
       "marketingMessagesPerMonth": 50
     },

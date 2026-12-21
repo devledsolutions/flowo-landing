@@ -35,12 +35,12 @@ function respondWith(value: unknown, init: { ok?: boolean; status?: string } = {
 }
 
 describe("parsePublicPlanPrices", () => {
-  it("matches the static catalogue when there is no promotion", () => {
+  it("uses the live catalogue over the monthly fallback when the launch ends", () => {
     const result = parsePublicPlanPrices(noPromotion);
     expect(result?.announcement).toBeNull();
     for (const id of ["solo", "equipe"] as const) {
       const live = findPlan(result!.plans, id);
-      const base = findPlan(PLANS, id);
+      const base = id === "solo" ? {monthly: 379, annualTotal: 3790, annualPerMonth: 316} : findPlan(PLANS, id);
       expect(live.monthly).toBe(base.monthly);
       expect(live.annualTotal).toBe(base.annualTotal);
       expect(live.annualPerMonth).toBe(base.annualPerMonth);

@@ -31,8 +31,10 @@ expect(contract.nativeStoreCatalog.plans.solo.yearlyPriceCents === 449000, "nati
 expect(contract.nativeStoreCatalog.plans.equipe.monthlyPriceCents === 92900, "native Equipe monthly price drifted");
 expect(contract.nativeStoreCatalog.plans.equipe.yearlyPriceCents === 929000, "native Equipe annual price drifted");
 
+expect(contract.plans.solo.monthlyPriceCents === 9900, "Solo monthly price drifted");
+expect(contract.plans.solo.yearlyPriceCents === 197000, "Solo annual price drifted");
 const expected = {
-  solo: ["monthly: 379", "annualTotal: 3790", "annualPerMonth: 316"],
+  solo: ["monthly: 99,", "annualTotal: 1970", "annualPerMonth: 164"],
   equipe: ["monthly: 789", "annualTotal: 7890", "annualPerMonth: 658"],
 };
 for (const [plan, values] of Object.entries(expected)) {

@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { LeadCaptureModal } from "../lead-capture-modal";
 import { cn } from "@/lib/utils";
 import {
-  ANNUAL_DISCOUNT_LABEL,
+  annualNote,
   formatBRL,
   planListPriceForCycle,
   planPriceForCycle,
@@ -90,7 +90,7 @@ export function PricingCard({ plan, cycle, experimentVariant }: PricingCardProps
           </p>
           <p className="mt-2.5 text-caption text-muted-ink">
             {cycle === "yearly"
-              ? `${formatBRL(plan.annualTotal)} faturados uma vez ao ano · ${ANNUAL_DISCOUNT_LABEL}`
+              ? `${formatBRL(plan.annualTotal)} faturados uma vez ao ano${annualNote(plan)}`
               : "Faturado mês a mês"}
           </p>
         </>
