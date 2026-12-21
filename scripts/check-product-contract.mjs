@@ -12,7 +12,7 @@ const expect = (condition, message) => {
   if (!condition) errors.push(message);
 };
 
-expect(contract.version === "2026-12-20.1", "contract version is stale");
+expect(contract.version === "2026-12-20.2", "contract version is stale");
 expect(contract.positioning.headline.includes("tem horário hoje?"), "positioning headline drifted");
 expect(contract.trial.durationDays === 14, "trial duration must remain 14 days");
 expect(contract.trial.requiresCard === false, "trial must not require a card");
@@ -33,6 +33,25 @@ expect(contract.nativeStoreCatalog.plans.equipe.yearlyPriceCents === 929000, "na
 
 expect(contract.plans.solo.monthlyPriceCents === 9900, "Solo monthly price drifted");
 expect(contract.plans.solo.yearlyPriceCents === 99000, "Solo annual price drifted");
+expect(
+  JSON.stringify(Object.keys(contract.plans)) === JSON.stringify(["solo", "equipe"]),
+  "only Solo and Equipe are sold on the site",
+);
+expect(!/empresarial/i.test(pricing), "the Empresarial plan must stay out of pricing data");
+const equipeContract = contract.plans.equipe;
+expect(equipeContract.includedProfessionals === 3, "Equipe must include 3 professionals");
+expect(equipeContract.extraProfessional?.monthlyPriceCents === 9900, "Equipe extra barber monthly price drifted");
+expect(equipeContract.extraProfessional?.yearlyPriceCents === 99000, "Equipe extra barber annual price drifted");
+expect(equipeContract.maxUnits === 1, "Equipe must cover one unit");
+const extraBlock = pricing.match(/export const EQUIPE_EXTRA_PROFESSIONAL[\s\S]*?\n\}/)?.[0] ?? "";
+for (const value of [
+  `included: ${equipeContract.includedProfessionals},`,
+  `monthly: ${equipeContract.extraProfessional?.monthlyPriceCents / 100},`,
+  `annualTotal: ${equipeContract.extraProfessional?.yearlyPriceCents / 100},`,
+]) {
+  expect(extraBlock.includes(value), `Equipe extra barber fallback drifted: ${value}`);
+}
+expect(pricing.includes("Cada barbeiro a mais"), "extra barber copy disappeared");
 const expected = {
   solo: ["monthly: 99,", "annualTotal: 990,", "annualPerMonth: 83,"],
   equipe: ["monthly: 789", "annualTotal: 7890", "annualPerMonth: 658"],
@@ -58,18 +77,17 @@ expect(
   "plan recommendation Solo professional limit drifted from the contract",
 );
 expect(
-  recommendationLimit("EQUIPE_MAX_PROFESSIONALS") === contract.plans.equipe.maxProfessionals,
+  recommendationLimit("EQUIPE_INCLUDED_PROFESSIONALS") === equipeContract.includedProfessionals,
   "plan recommendation Equipe professional limit drifted from the contract",
 );
 expect(
-  recommendationLimit("EQUIPE_MAX_UNITS") === 1,
-  "plan recommendation must send more than one unit to Empresarial",
+  recommendationLimit("EQUIPE_MAX_UNITS") === equipeContract.maxUnits,
+  "plan recommendation Equipe unit limit drifted from the contract",
 );
-expect(contract.plans.empresarial.maxProfessionals === null, "Empresarial must keep unlimited professionals");
 
 if (errors.length) {
   console.error(["Product contract check failed:", ...errors.map((error) => `- ${error}`)].join("\n"));
   process.exit(1);
 }
 
-console.log(`Product contract ${contract.version} matches site pricing, trial, cancellation and onboarding policy.`);
+console.log(`Product contract ${contract.version} matches site pricing, extra barber price, trial, cancellation and onboarding policy.`);

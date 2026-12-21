@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { ArrowRight, Check } from "lucide-react";
 import { PricingToggle } from "@/components/pricing/pricing-toggle";
 import {
   annualNote,
   formatBRL,
+  planFeatures,
   planListPriceForCycle,
   planPriceForCycle,
   PLANS,
@@ -18,34 +18,19 @@ import { buildSignupUrl, buildWhatsAppUrl } from "@/components/cta-links";
 import { ListPrice, PromotionBadge } from "@/components/pricing/list-price";
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import { useSegment } from "@/providers/segment-provider";
-import { useWebsiteExperiment } from "@/hooks/use-website-experiment";
-import { ENTERPRISE_EXPERIMENT_KEY } from "@/components/pricing/pricing-card";
-
-const LeadCaptureModal = dynamic(
-  () =>
-    import("@/components/lead-capture-modal").then(
-      (module) => module.LeadCaptureModal,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <button type="button" className={cn(CTA, "opacity-75")} disabled>
-        Abrindo…
-      </button>
-    ),
-  },
-);
 
 /**
  * Pricing on the fora.so composition, in Flowo's skin.
  *
  * Measured on the reference at 1440x900, relative to the section top: a chip
- * at +184, the h2 at +238, one panel at +410 (1080 x 667, radius 16) with
- * three 360px columns; the middle column rises 16px above the panel and
- * carries the primary CTA. Inside a column, 36px of padding, the tier label
- * at +60 over a hairline, the price at +118, a two-line description at +182,
- * a 36px pill CTA at +253, and feature rows from +325 on a 61px pitch. On a
- * phone the three tiers stack inside one card on a 49px pitch.
+ * at +184, the h2 at +238, one panel at +410 (1080 x 667, radius 16). With
+ * two tiers the panel holds two columns; Equipe, on the right, rises 16px
+ * above the panel and carries the primary CTA, so the panel starts lower to
+ * clear the billing toggle note above that column. Inside a column, 36px of
+ * padding, the tier label at +60 over a hairline, the price at +118, a
+ * two-line description at +182, a 36px pill CTA at +253, and feature rows
+ * from +325 on a 61px pitch. On a phone the tiers stack inside one card on a
+ * 49px pitch.
  *
  * Every price comes from data/pricing-data.ts; nothing here types a number.
  */
@@ -66,13 +51,6 @@ const purchaseFacts = [
 ] as const;
 
 function Price({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
-  if (plan.salesLed) {
-    return (
-      <p className="mt-7 text-[36px] font-medium leading-none tracking-[-0.03em] text-ink-strong">
-        {plan.consultationLabel}
-      </p>
-    );
-  }
   const price = planPriceForCycle(plan, cycle);
   const listPrice = planListPriceForCycle(plan, cycle);
   return (
@@ -99,23 +77,10 @@ function Price({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
 export default function HomePricingSection({ plans = PLANS }: { plans?: readonly Plan[] }) {
   const { track } = useSegment();
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
-  const [showEnterpriseForm, setShowEnterpriseForm] = useState(false);
-  const experimentVariant = useWebsiteExperiment(ENTERPRISE_EXPERIMENT_KEY);
-  const implementationVariant = experimentVariant === "implementation";
 
   useEffect(() => {
     track("Pricing Viewed", { page: "/", billing_cycle: cycle, plan_count: plans.length });
   }, [cycle, plans.length, track]);
-
-  useEffect(() => {
-    if (!experimentVariant) return;
-    track("Enterprise Offer Viewed", {
-      page: "/",
-      placement: "pricing_card_empresarial",
-      experiment_key: ENTERPRISE_EXPERIMENT_KEY,
-      experiment_variant: experimentVariant,
-    });
-  }, [experimentVariant, track]);
 
   const onCycleChange = (nextCycle: BillingCycle) => {
     setCycle(nextCycle);
@@ -141,13 +106,16 @@ export default function HomePricingSection({ plans = PLANS }: { plans?: readonly
         <PricingToggle cycle={cycle} onCycleChange={onCycleChange} />
       </div>
 
-      <div className="mt-6 grid rounded-2xl border border-line bg-surface lg:mt-1 lg:grid-cols-3 lg:items-start">
+      <div className="mt-6 grid rounded-2xl border border-line bg-surface lg:mt-10 lg:grid-cols-2 lg:items-start">
         {plans.map((plan) => {
           const highlighted = plan.id === "equipe";
-          const signupUrl = plan.salesLed
-            ? null
-            : buildSignupUrl({ plan: plan.id, cycle, campaign: "homepage_pricing", content: `pricing_card_${plan.id}` });
-          const features = plan.features.slice(0, 6);
+          const signupUrl = buildSignupUrl({
+            plan: plan.id,
+            cycle,
+            campaign: "homepage_pricing",
+            content: `pricing_card_${plan.id}`,
+          });
+          const features = planFeatures(plan, cycle).slice(0, 6);
 
           return (
             <article
@@ -155,13 +123,15 @@ export default function HomePricingSection({ plans = PLANS }: { plans?: readonly
               id={`plano-${plan.id}`}
               aria-label={`Plano ${plan.name}`}
               className={cn(
-                "scroll-mt-24 px-9 pb-6 pt-[60px] first:rounded-t-2xl last:rounded-b-2xl lg:first:rounded-r-none lg:last:rounded-l-none",
-                highlighted && "on-ink rounded-2xl lg:-mt-4 lg:rounded-t-2xl lg:rounded-b-none lg:pt-[76px]"
+                "scroll-mt-24 px-9 pb-6 pt-[60px]",
+                highlighted
+                  ? "on-ink rounded-2xl lg:-mt-4 lg:rounded-bl-none lg:pt-[76px]"
+                  : "rounded-t-2xl lg:rounded-r-none lg:rounded-bl-2xl"
               )}
             >
               <p className="flex items-center justify-between gap-3 border-b border-line pb-3 text-[12px] font-medium uppercase tracking-[0.1em] text-muted-ink">
                 {plan.name}
-                {!plan.salesLed && plan.promotion && (
+                {plan.promotion && (
                   <PromotionBadge
                     label={plan.promotion.label}
                     className="-my-1 py-0.5 text-[13px] normal-case tracking-normal"
@@ -172,79 +142,41 @@ export default function HomePricingSection({ plans = PLANS }: { plans?: readonly
               <Price plan={plan} cycle={cycle} />
 
               <p className="mt-6 min-h-[42px] max-w-[240px] text-[14px] leading-[21px] text-muted-ink">
-                {plan.salesLed
-                  ? plan.description
-                  : cycle === "yearly"
-                    ? `${formatBRL(plan.annualTotal)} cobrados uma vez ao ano${annualNote(plan)}`
-                    : plan.description}
+                {cycle === "yearly"
+                  ? `${formatBRL(plan.annualTotal)} cobrados uma vez ao ano${annualNote(plan)}`
+                  : plan.description}
               </p>
 
               <div className="mt-[29px]">
-                {plan.salesLed ? (
-                  showEnterpriseForm ? (
-                    <LeadCaptureModal
-                      initiallyOpen
-                      intent="enterprise"
-                      source="enterprise_home_pricing"
-                      experimentKey={ENTERPRISE_EXPERIMENT_KEY}
-                      experimentVariant={experimentVariant}
-                    >
-                      <button type="button" className={CTA_SECONDARY}>
-                        {implementationVariant ? "Planejar implantação" : "Falar com um especialista"}
-                      </button>
-                    </LeadCaptureModal>
-                  ) : (
-                    <button
-                      type="button"
-                      className={CTA_SECONDARY}
-                      onClick={() => {
-                        track("Enterprise CTA Clicked", {
-                          source: "enterprise_home_pricing",
-                          experiment_key: ENTERPRISE_EXPERIMENT_KEY,
-                          experiment_variant: experimentVariant,
-                        });
-                        track("Enterprise Form Started", {
-                          source: "enterprise_home_pricing",
-                          experiment_key: ENTERPRISE_EXPERIMENT_KEY,
-                          experiment_variant: experimentVariant,
-                        });
-                        setShowEnterpriseForm(true);
-                      }}
-                    >
-                      {implementationVariant ? "Planejar implantação" : "Falar com um especialista"}
-                    </button>
-                  )
-                ) : signupUrl ? (
-                  <TrackedLink
-                    href={signupUrl}
-                    event="CTA Clicked"
-                    properties={{
+                <TrackedLink
+                  href={signupUrl}
+                  event="CTA Clicked"
+                  properties={{
+                    page: "/",
+                    placement: `pricing_card_${plan.id}`,
+                    destination: "dashboard_signup",
+                    intent: "start_plan",
+                    billing_cycle: cycle,
+                    plan_id: plan.id,
+                    displayed_price: planPriceForCycle(plan, cycle),
+                  }}
+                  onClick={() => {
+                    track("Plan Selected", {
                       page: "/",
                       placement: `pricing_card_${plan.id}`,
-                      destination: "dashboard_signup",
-                      intent: "start_plan",
-                      billing_cycle: cycle,
                       plan_id: plan.id,
+                      billing_cycle: cycle,
                       displayed_price: planPriceForCycle(plan, cycle),
-                    }}
-                    onClick={() => {
-                      track("Plan Selected", {
-                        page: "/",
-                        placement: `pricing_card_${plan.id}`,
-                        plan_id: plan.id,
-                        billing_cycle: cycle,
-                        displayed_price: planPriceForCycle(plan, cycle),
-                      });
-                    }}
-                    className={highlighted ? CTA_PRIMARY : CTA_SECONDARY}
-                  >
-                    Testar 14 dias grátis
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </TrackedLink>
-                ) : null}
+                    });
+                  }}
+                  className={highlighted ? CTA_PRIMARY : CTA_SECONDARY}
+                >
+                  Testar 14 dias grátis
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </TrackedLink>
               </div>
 
-              <ul className="mt-9 max-w-[288px]">
+              <ul className="mt-9 max-w-[340px]">
                 {features.map((feature) => (
                   <li
                     key={feature}

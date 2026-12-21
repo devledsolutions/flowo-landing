@@ -18,16 +18,17 @@ celular, sem data pública de lançamento.
 **Product category:** Sistema de agendamento e gestão para barbearias; recepção
 com IA no WhatsApp.  
 **Product type:** SaaS B2B multi-tenant.  
-**Business model:** A contratação pública é paga: Solo R$379/mês e Equipe
-R$789/mês. Empresarial é sob consulta, com proposta, contratação e ativação
-assistidas. A equipe pode conceder manualmente uma avaliação assistida de 14
-dias a clientes elegíveis dos planos Solo ou Equipe. Ela não exige cartão, não
-renova e não gera cobrança automática. Sem fidelidade.
+**Business model:** Dois planos públicos, Solo e Equipe. O Equipe inclui até 3
+profissionais e cobra cada barbeiro a mais (R$ 99/mês ou R$ 990/ano). Os preços
+vêm do app ao vivo, com `data/pricing-data.ts` como reserva. O plano Empresarial
+saiu da venda em 20/12/2026. Todo cadastro novo testa 14 dias grátis, sem
+cartão; os dias começam quando o WhatsApp é ligado e nada é cobrado no fim.
+Sem fidelidade.
 
 ## Target Audience
 
-**Target companies:** Barbearias brasileiras, do profissional solo a operações
-com equipe e múltiplas unidades.  
+**Target companies:** Barbearias brasileiras, do profissional solo à barbearia
+com equipe.  
 **Decision-makers:** Proprietário, sócio-operador e gestor da barbearia.  
 **Primary use case:** Responder e converter pedidos de agendamento que chegam no
 WhatsApp enquanto a equipe está atendendo.  

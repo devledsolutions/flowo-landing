@@ -3,7 +3,15 @@ import {
   COMPARISON_LAST_VERIFIED_LABEL,
   buildCompetitorComparisons,
 } from "@/data/competitor-comparisons";
-import { annualNote, annualPriceText, hasPublishedPrice, monthlyPriceText } from "@/data/pricing-data";
+import {
+  annualNote,
+  annualPriceText,
+  EQUIPE_EXTRA_PROFESSIONAL,
+  extraProfessionalText,
+  findPlan,
+  formatBRL,
+  monthlyPriceText,
+} from "@/data/pricing-data";
 import { getLivePlans } from "@/lib/live-pricing";
 import { RESOURCE_MATERIALS } from "@/data/resource-materials";
 import { INSTITUTIONAL_FILM } from "@/lib/institutional-film";
@@ -17,12 +25,11 @@ export const revalidate = 60;
 
 export async function GET() {
   const plans = await getLivePlans();
-  const planLines = plans.map(
-    (plan) =>
-      hasPublishedPrice(plan)
-        ? `- ${plan.name}: ${monthlyPriceText(plan)} (anual ${annualPriceText(plan)}${annualNote(plan)}). ${plan.description}`
-        : `- ${plan.name}: ${plan.consultationLabel}. Proposta, cobrança e implantação acompanhadas pela equipe Flowo. ${plan.description}`,
-  ).join("\n");
+  const planLines = plans.map((plan) => {
+    const extraLine = extraProfessionalText(plan);
+    return `- ${plan.name}: ${monthlyPriceText(plan)} (anual ${annualPriceText(plan)}${annualNote(plan)}). ${plan.description}${extraLine ? ` ${extraLine}.` : ""}`;
+  }).join("\n");
+  const extra = findPlan(plans, "equipe").extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
   const guideLines = GUIDES.map(
     (guide) => `- [${guide.title}](${SITE_URL}${guide.path})`,
   ).join("\n");
@@ -48,8 +55,7 @@ export async function GET() {
 ## Planos e condições de acesso
 ${planLines}
 - Solo: 1 profissional, até 200 agendamentos por mês, cancelamento no WhatsApp e suporte por e-mail. Não inclui remarcação no WhatsApp nem calendários externos.
-- Equipe: até 3 profissionais na agenda em 1 unidade, comissão da equipe, agendamentos ilimitados, remarcação no WhatsApp, calendários externos e suporte por e-mail e WhatsApp.
-- Empresarial: profissionais e unidades sem limite publicado, contratação assistida e suporte por e-mail, WhatsApp e telefone.
+- Equipe: até ${extra.included} profissionais na agenda em 1 unidade, comissão da equipe, agendamentos ilimitados, remarcação no WhatsApp, calendários externos e suporte por e-mail e WhatsApp. Cada barbeiro a mais custa ${formatBRL(extra.monthly)} por mês (${formatBRL(extra.annualTotal)} no plano anual).
 - A sincronização bidirecional de calendário está disponível no Google. Apple e Outlook recebem os compromissos da Flowo.
 - Todo cadastro novo pelo site começa com 14 dias grátis, sem cartão. Os 14 dias começam quando a barbearia liga o WhatsApp. Nada é cobrado no fim; para continuar, a barbearia escolhe um plano e paga. É um teste por barbearia.
 

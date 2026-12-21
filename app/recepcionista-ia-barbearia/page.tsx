@@ -1,6 +1,6 @@
 import { SalesCampaignPage } from "@/components/marketing/sales-campaign-page";
 import { InstitutionalFilmSchema } from "@/components/marketing/institutional-film";
-import { findPlan, formatBRL, hasPublishedPrice } from "@/data/pricing-data";
+import { extraProfessionalAddOn, findPlan, formatBRL } from "@/data/pricing-data";
 import { getLivePlans } from "@/lib/live-pricing";
 import type { Metadata } from "next";
 import { buildMetadata, absoluteUrl } from "@/lib/seo";
@@ -80,12 +80,13 @@ export default async function RecepcionistaIaBarbeariaPage() {
         url: absoluteUrl(PAGE_PATH),
         description:
           "Atendimento no WhatsApp ligado à agenda da barbearia, com horários por barbeiro, comandas e pagamentos opcionais.",
-        offers: plans.filter(hasPublishedPrice).map((plan) => ({
+        offers: plans.map((plan) => ({
           "@type": "Offer",
           name: `Plano ${plan.name}`,
           price: plan.monthly,
           priceCurrency: "BRL",
           url: absoluteUrl("/precos"),
+          ...extraProfessionalAddOn(plan),
         })),
       },
       {

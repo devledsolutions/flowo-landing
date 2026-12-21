@@ -27,7 +27,7 @@ const optionalCapabilities = [
   },
   {
     icon: Users,
-    status: "Equipe e Empresarial",
+    status: "Equipe",
     title: "Comissões",
     description:
       "Cálculo após comandas pagas e repasse por PIX iniciado pelo gestor.",

@@ -1,29 +1,46 @@
 import { describe, expect, it } from "vitest";
 import { scoreAgendaReadiness, type AgendaReadinessScore } from "../agenda-readiness";
 import { MANAGEMENT_QUESTIONS, scoreManagementDiagnostic } from "../management-diagnostic";
-import { planRecommendationReason, recommendPlan } from "../plan-recommendation";
+import { extraProfessionalsFor, planRecommendationReason, recommendPlan } from "../plan-recommendation";
 
-describe("recommendPlan (same rule as the app's recommendTier)", () => {
+describe("recommendPlan (Solo or Equipe, extra barbers on Equipe)", () => {
   it.each([
     [1, 1, "solo"],
     [2, 1, "equipe"],
     [3, 1, "equipe"],
-    [4, 1, "empresarial"],
-    [1, 2, "empresarial"],
-    [3, 2, "empresarial"],
+    [4, 1, "equipe"],
+    [12, 1, "equipe"],
+    [1, 2, "equipe"],
+    [3, 2, "equipe"],
     [0, 1, "solo"],
     [Number.NaN, Number.NaN, "solo"],
     [3.9, 1, "equipe"],
-    [4.1, 1, "empresarial"],
+    [4.1, 1, "equipe"],
   ] as const)("%s professionals, %s units -> %s", (pros, units, plan) => {
     expect(recommendPlan(pros, units)).toBe(plan);
   });
 
+  it("counts the barbers beyond the three Equipe includes", () => {
+    expect(extraProfessionalsFor(1)).toBe(0);
+    expect(extraProfessionalsFor(3)).toBe(0);
+    expect(extraProfessionalsFor(4)).toBe(1);
+    expect(extraProfessionalsFor(8.7)).toBe(5);
+  });
+
   it("explains why", () => {
     expect(planRecommendationReason(3, 2)).toContain("2 unidades");
-    expect(planRecommendationReason(8, 1)).toContain("8 profissionais");
+    expect(planRecommendationReason(3, 2)).toContain("fale com a gente");
+    expect(planRecommendationReason(8, 1)).toBe(
+      "Com 8 profissionais, o Equipe inclui 3 e os outros 5 entram como barbeiros a mais.",
+    );
+    expect(planRecommendationReason(4, 1)).toBe(
+      "Com 4 profissionais, o Equipe inclui 3 e o outro entra como barbeiro a mais.",
+    );
     expect(planRecommendationReason(3, 1)).toContain("Equipe");
     expect(planRecommendationReason(1, 1)).toContain("Solo");
+    for (const [pros, units] of [[1, 1], [3, 1], [8, 1], [3, 2]]) {
+      expect(planRecommendationReason(pros, units)).not.toMatch(/empresarial/i);
+    }
   });
 });
 

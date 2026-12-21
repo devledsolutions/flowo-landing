@@ -2,25 +2,16 @@ import { Calendar, MessageCircle, Shield, Star, Users } from 'lucide-react'
 
 /**
  * SINGLE SOURCE OF TRUTH for Flowo pricing on the landing site.
- * Public commercial contract for the landing site. Solo and Equipe have
- * published prices. Empresarial is sales-assisted and deliberately carries no
- * public price; its negotiated value exists only in the authenticated product.
+ * Public commercial contract for the landing site: Solo and Equipe, both with
+ * published prices. Equipe includes three professionals and charges each
+ * extra barber separately.
  * Every new signup gets one free 14-day trial per barbershop: no card, the
  * days start when WhatsApp is connected, and nothing is charged at the end.
  * Any component or JSON-LD that shows a price MUST import from here.
  */
 
-export type PlanId = 'solo' | 'equipe' | 'empresarial'
+export type PlanId = 'solo' | 'equipe'
 export type BillingCycle = 'monthly' | 'yearly'
-
-interface BasePlan {
-  id: PlanId
-  name: string
-  description: string
-  isPopular?: boolean
-  /** Verified plan facts (backend featureGates.ts + product spec §3a). */
-  features: string[]
-}
 
 /** Catalogue prices shown crossed out while a promotion is live (R$, whole reais). */
 export interface PlanListPrices {
@@ -40,8 +31,24 @@ export interface PlanPromotion {
   list: PlanListPrices
 }
 
-export interface PublishedPricePlan extends BasePlan {
-  id: 'solo' | 'equipe'
+/** Professionals in the plan price and what each extra barber costs (R$, whole reais). */
+export interface ExtraProfessionalPrice {
+  included: number
+  monthly: number
+  annualTotal: number
+}
+
+export interface PublishedPricePlan {
+  id: PlanId
+  name: string
+  description: string
+  isPopular?: boolean
+  /**
+   * Verified plan facts (backend featureGates.ts + product spec §3a). A plan
+   * with `extraProfessional` leaves its team size out: planFeatures() derives
+   * that line and the extra barber price from the (possibly live) price.
+   */
+  features: string[]
   /** R$ per month, monthly billing. */
   monthly: number
   /** R$ per year, annual billing (equals 10x monthly: 2 months free). */
@@ -49,16 +56,10 @@ export interface PublishedPricePlan extends BasePlan {
   /** Rounded R$/month equivalent when billed annually. */
   annualPerMonth: number
   promotion?: PlanPromotion
-  salesLed?: false
+  extraProfessional?: ExtraProfessionalPrice
 }
 
-export interface SalesLedPlan extends BasePlan {
-  id: 'empresarial'
-  salesLed: true
-  consultationLabel: string
-}
-
-export type Plan = PublishedPricePlan | SalesLedPlan
+export type Plan = PublishedPricePlan
 
 export const PRICE_VALID_UNTIL = '2026-12-31'
 export const ANNUAL_DISCOUNT_LABEL = '2 meses grátis'
@@ -68,6 +69,13 @@ export function annualNote(plan: PublishedPricePlan): string {
   return plan.annualTotal > 12 * plan.monthly ? ' · O mensal custa menos em 12 meses' : ''
 }
 export const CURRENCY = 'BRL'
+
+/** Fallback when the app does not report the extra barber price. */
+export const EQUIPE_EXTRA_PROFESSIONAL: ExtraProfessionalPrice = {
+  included: 3,
+  monthly: 99,
+  annualTotal: 990,
+}
 
 export const PLANS: readonly Plan[] = [
   {
@@ -97,8 +105,8 @@ export const PLANS: readonly Plan[] = [
     annualTotal: 7890,
     annualPerMonth: 658,
     isPopular: true,
+    extraProfessional: EQUIPE_EXTRA_PROFESSIONAL,
     features: [
-      'Até 3 profissionais na agenda',
       'Comissão da equipe calculada na comanda',
       'Agendamentos ilimitados',
       'IA no WhatsApp: atende, agenda e confirma',
@@ -110,26 +118,6 @@ export const PLANS: readonly Plan[] = [
       'Suporte por e-mail e WhatsApp',
     ],
   },
-  {
-    id: 'empresarial',
-    name: 'Empresarial',
-    description: 'Para redes, múltiplas unidades e operações que precisam de implantação acompanhada.',
-    salesLed: true,
-    consultationLabel: 'Sob consulta',
-    features: [
-      'Profissionais ilimitados',
-      'Comissão da equipe calculada na comanda',
-      'Múltiplas unidades',
-      'Agendamentos ilimitados',
-      'IA no WhatsApp: atende, agenda e confirma',
-      'Cancelamento e remarcação pelo WhatsApp',
-      'Sincronização com Google, Apple e Outlook',
-      'Relatórios de faturamento',
-      'Pagamentos integrados opcionais',
-      '1.000 mensagens de campanha por mês',
-      'Suporte por e-mail, WhatsApp e telefone',
-    ],
-  },
 ] as const
 
 export const PRICING = {
@@ -139,9 +127,6 @@ export const PRICING = {
   plans: PLANS,
 } as const
 
-export function getPlan(id: 'solo' | 'equipe'): PublishedPricePlan
-export function getPlan(id: 'empresarial'): SalesLedPlan
-export function getPlan(id: PlanId): Plan
 export function getPlan(id: PlanId): Plan {
   const plan = PLANS.find((p) => p.id === id)
   if (!plan) throw new Error(`Unknown plan: ${id}`)
@@ -159,23 +144,17 @@ export function formatBRL(value: number): string {
 
 /** Price for a cycle: monthly price, or the R$/month equivalent when annual. */
 export function planPriceForCycle(plan: Plan, cycle: BillingCycle): number {
-  if (plan.salesLed) {
-    throw new Error('Sales-led plans do not have a public price')
-  }
   return cycle === 'yearly' ? plan.annualPerMonth : plan.monthly
 }
 
 /** Plan lookup in a (possibly live) list; falls back to the static catalogue. */
-export function findPlan(plans: readonly Plan[], id: 'solo' | 'equipe'): PublishedPricePlan
-export function findPlan(plans: readonly Plan[], id: 'empresarial'): SalesLedPlan
-export function findPlan(plans: readonly Plan[], id: PlanId): Plan
 export function findPlan(plans: readonly Plan[], id: PlanId): Plan {
   return plans.find((p) => p.id === id) ?? getPlan(id)
 }
 
 /** Catalogue price for a cycle when a promotion is live, otherwise null. */
 export function planListPriceForCycle(plan: Plan, cycle: BillingCycle): number | null {
-  if (plan.salesLed || !plan.promotion) return null
+  if (!plan.promotion) return null
   return cycle === 'yearly' ? plan.promotion.list.annualPerMonth : plan.promotion.list.monthly
 }
 
@@ -200,8 +179,40 @@ export function annualPriceText(plan: PublishedPricePlan): string {
     : formatBRL(plan.annualTotal)
 }
 
-export function hasPublishedPrice(plan: Plan): plan is PublishedPricePlan {
-  return plan.salesLed !== true
+/** "Até 3 profissionais na agenda". */
+export function includedProfessionalsText(extra: ExtraProfessionalPrice): string {
+  return `Até ${extra.included} profissionais na agenda`
+}
+
+/** "Cada barbeiro a mais: R$ 99 por mês", or the yearly amount on the annual cycle. */
+export function extraProfessionalText(plan: Plan, cycle: BillingCycle = 'monthly'): string | null {
+  const extra = plan.extraProfessional
+  if (!extra) return null
+  return cycle === 'yearly'
+    ? `Cada barbeiro a mais: ${formatBRL(extra.annualTotal)} por ano`
+    : `Cada barbeiro a mais: ${formatBRL(extra.monthly)} por mês`
+}
+
+/** Plan facts for display, with the team size and extra barber price first. */
+export function planFeatures(plan: Plan, cycle: BillingCycle = 'monthly'): string[] {
+  const extra = plan.extraProfessional
+  if (!extra) return [...plan.features]
+  return [includedProfessionalsText(extra), extraProfessionalText(plan, cycle)!, ...plan.features]
+}
+
+/** schema.org add-on Offer with the extra barber price, spread into a plan Offer. */
+export function extraProfessionalAddOn(plan: Plan): { addOn?: Record<string, string> } {
+  const extra = plan.extraProfessional
+  if (!extra) return {}
+  return {
+    addOn: {
+      '@type': 'Offer',
+      name: `Barbeiro a mais no plano ${plan.name}`,
+      description: `Por mês, para cada profissional além dos ${extra.included} incluídos`,
+      price: String(extra.monthly),
+      priceCurrency: CURRENCY,
+    },
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -209,13 +220,13 @@ export function hasPublishedPrice(plan: Plan): plan is PublishedPricePlan {
    replaces them.  */
 /* ------------------------------------------------------------------ */
 
-export const pricingPlans = PLANS.filter(hasPublishedPrice).map((plan) => ({
+export const pricingPlans = PLANS.map((plan) => ({
   name: plan.name,
   description: plan.description,
   monthlyPrice: plan.monthly,
   yearlyPrice: plan.annualPerMonth,
   isPopular: plan.isPopular,
-  features: [...plan.features],
+  features: planFeatures(plan),
 }))
 
 export const featuredResources = [
@@ -240,7 +251,7 @@ export const featuredResources = [
   {
     icon: Calendar,
     title: 'Sync de calendários',
-    description: 'No Equipe e Empresarial, conecte Google Calendar, Apple Calendar e Microsoft Outlook',
+    description: 'No Equipe, conecte Google Calendar, Apple Calendar e Microsoft Outlook',
     benefits: [
       'Google sincroniza nos dois sentidos',
       'Apple e Outlook recebem os compromissos da Flowo',
@@ -260,8 +271,8 @@ export const featuredResources = [
     title: 'Suporte humanizado',
     description: 'Canais de suporte definidos conforme o plano contratado',
     benefits: [
-      'Solo por e-mail; Equipe também pelo WhatsApp',
-      'Empresarial inclui atendimento por telefone',
+      'Solo por e-mail',
+      'Equipe por e-mail e WhatsApp',
     ],
   },
 ]

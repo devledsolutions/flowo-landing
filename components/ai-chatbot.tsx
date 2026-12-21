@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageCircle, X } from "lucide-react";
-import { findPlan, formatBRL, PLANS, type Plan, type PublishedPricePlan } from "@/data/pricing-data";
+import {
+  EQUIPE_EXTRA_PROFESSIONAL,
+  findPlan,
+  formatBRL,
+  PLANS,
+  type Plan,
+} from "@/data/pricing-data";
 import { SIGNUP_URL } from "@/components/cta-links";
 import { PUBLIC_ENVIRONMENT } from "@/lib/environment";
 
@@ -13,7 +19,7 @@ interface HelpEntry {
   answer: React.ReactNode;
 }
 
-function priceAnswer(plan: PublishedPricePlan) {
+function priceAnswer(plan: Plan) {
   return plan.promotion
     ? `${plan.name} de ${formatBRL(plan.promotion.list.monthly)} por ${formatBRL(plan.monthly)}/mês (${plan.promotion.label})`
     : `${plan.name} ${formatBRL(plan.monthly)}/mês`;
@@ -22,15 +28,16 @@ function priceAnswer(plan: PublishedPricePlan) {
 function buildHelpEntries(plans: readonly Plan[]): HelpEntry[] {
   const solo = findPlan(plans, "solo");
   const equipe = findPlan(plans, "equipe");
+  const extra = equipe.extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
   return [
   {
     id: "preco",
     question: "Quanto custa?",
     answer: (
       <>
-        {priceAnswer(solo)} e {priceAnswer(equipe)}. O Empresarial é sob consulta, com proposta e implantação
-        acompanhadas. No plano anual dos planos públicos você paga o equivalente
-        a 10 meses, com 2 meses grátis.{" "}
+        {priceAnswer(solo)} e {priceAnswer(equipe)}. O Equipe inclui até {extra.included} profissionais;
+        cada barbeiro a mais custa {formatBRL(extra.monthly)} por mês. No plano anual você paga o
+        equivalente a 10 meses, com 2 meses grátis.{" "}
         <Link
           href="/precos"
           className="font-medium text-ink underline underline-offset-2"

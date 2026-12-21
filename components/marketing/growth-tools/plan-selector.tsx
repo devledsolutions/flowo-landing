@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Compass } from "lucide-react";
 import { useSegment } from "@/providers/segment-provider";
-import { LeadCaptureModal } from "@/components/lead-capture-modal";
 import { buildSignupUrl } from "@/components/cta-links";
 import {
   PLAN_NAMES,
   PLAN_PRIORITIES,
   PLAN_RECOMMENDATION_NOTE,
   PLAN_SUMMARIES,
+  planRecommendationReason,
   PROFESSIONALS_LIMITS,
   recommendPlan,
   UNITS_LIMITS,
@@ -90,7 +90,9 @@ export function PlanSelector() {
           <strong>{planName}</strong>
           <span>plano para começar</span>
         </div>
-        <div className={styles.messagePreview}>{PLAN_SUMMARIES[plan]}</div>
+        <div className={styles.messagePreview}>
+          {PLAN_SUMMARIES[plan]} {planRecommendationReason(professionals, units)}
+        </div>
         <div className={styles.resultGrid}>
           <div>
             <small>Prioridade informada</small>
@@ -98,22 +100,14 @@ export function PlanSelector() {
           </div>
           <div>
             <small>Próximo passo</small>
-            {plan === "empresarial" ? (
-              <LeadCaptureModal intent="enterprise" source="enterprise_plan_selector">
-                <button type="button" className="min-h-11 text-left text-[0.9rem] font-semibold underline underline-offset-4">
-                  Falar com um especialista
-                </button>
-              </LeadCaptureModal>
-            ) : (
-              <strong>
-                <a
-                  href={buildSignupUrl({ plan, campaign: "qual_plano", content: "plan_selector" })}
-                  className="underline underline-offset-4"
-                >
-                  Começar no {planName}
-                </a>
-              </strong>
-            )}
+            <strong>
+              <a
+                href={buildSignupUrl({ plan, campaign: "qual_plano", content: "plan_selector" })}
+                className="underline underline-offset-4"
+              >
+                Começar no {planName}
+              </a>
+            </strong>
             <a href="/precos" className="mt-1 block text-[0.72rem] underline underline-offset-4">
               Ver detalhes
             </a>

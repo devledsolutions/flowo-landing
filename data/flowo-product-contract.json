@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-20.1",
+  "version": "2026-12-20.2",
   "positioning": {
     "headline": "Chegou “tem horário hoje?” A Flowo confere e já marca.",
     "supporting": "Você continua no corte; o cliente recebe os horários livres e o agendamento fica na agenda.",
@@ -73,16 +73,13 @@
       "name": "Equipe",
       "monthlyPriceCents": 78900,
       "yearlyPriceCents": 789000,
-      "maxProfessionals": 3,
+      "includedProfessionals": 3,
+      "extraProfessional": {
+        "monthlyPriceCents": 9900,
+        "yearlyPriceCents": 99000
+      },
+      "maxUnits": 1,
       "marketingMessagesPerMonth": 150
-    },
-    "empresarial": {
-      "name": "Empresarial",
-      "monthlyPriceCents": 157800,
-      "yearlyPriceCents": 1578000,
-      "maxProfessionals": null,
-      "marketingMessagesPerMonth": 1000,
-      "publicPrice": "sob_consulta"
     }
   }
 }

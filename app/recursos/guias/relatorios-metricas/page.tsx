@@ -34,11 +34,10 @@ const tableOfContents = [
 
 const planRows = [
   ["Agenda e receita", "Todos os planos", "Ver a evolução do período"],
-  ["Clientes sumidos", "Lista no Equipe e no Empresarial", "Escolher quem chamar de volta"],
-  ["Receita por serviço", "Equipe e Empresarial", "Rever catálogo e oferta"],
-  ["Horários de pico", "Todos; sugestões no Equipe e no Empresarial", "Ajustar escala"],
-  ["Atendimentos por barbeiro", "Equipe e Empresarial", "Ver a carga de cada um"],
-  ["Clientes VIP", "Empresarial", "Reconhecer quem mais volta"],
+  ["Clientes sumidos", "Lista no Equipe", "Escolher quem chamar de volta"],
+  ["Receita por serviço", "Equipe", "Rever catálogo e oferta"],
+  ["Horários de pico", "Todos; sugestões no Equipe", "Ajustar escala"],
+  ["Atendimentos por barbeiro", "Equipe", "Ver a carga de cada um"],
 ] as const;
 
 export default function ReportsMetricsGuidePage() {
@@ -69,14 +68,9 @@ export default function ReportsMetricsGuidePage() {
                 description: "Compara períodos com dados da agenda, dos clientes e dos atendimentos concluídos.",
               },
               {
-                label: "Equipe e Empresarial",
+                label: "Equipe",
                 value: "Mais detalhe",
                 description: "Clientes sumidos, receita por serviço, horários de pico e atendimentos por barbeiro.",
-              },
-              {
-                label: "Empresarial",
-                value: "Clientes VIP",
-                description: "A lista dos melhores clientes por visitas e receita.",
               },
               {
                 label: "Limite de hoje",
@@ -112,11 +106,7 @@ export default function ReportsMetricsGuidePage() {
                   },
                   {
                     title: "Horários de pico",
-                    description: "Dia e hora de mais movimento, com sugestão nos planos de equipe.",
-                  },
-                  {
-                    title: "Clientes VIP",
-                    description: "Ranking por visitas e receita, no Empresarial.",
+                    description: "Dia e hora de mais movimento, com sugestão no Equipe.",
                   },
                 ]}
               />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/legal-page";
-import { formatBRL, getPlan } from "@/data/pricing-data";
+import { EQUIPE_EXTRA_PROFESSIONAL, formatBRL, getPlan } from "@/data/pricing-data";
 import { LEGAL_ENTITY, LEGAL_TERMS_UPDATED_AT } from "@/lib/legal-identity";
 import { buildMetadata } from "@/lib/seo";
 
@@ -17,6 +17,7 @@ const soloPrice = formatBRL(solo.monthly);
 const equipePrice = formatBRL(equipe.monthly);
 const soloAnnualPrice = formatBRL(solo.annualTotal);
 const equipeAnnualPrice = formatBRL(equipe.annualTotal);
+const extraProfessional = equipe.extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
 
 const sections: LegalSection[] = [
   {
@@ -141,9 +142,12 @@ const sections: LegalSection[] = [
           O preço público inicial exibido no site é {soloPrice} por mês ou{" "}
           {soloAnnualPrice} por ano para o plano Solo e {equipePrice} por mês ou{" "}
           {equipeAnnualPrice} por ano para o plano Equipe, salvo atualização,
-          oferta ou contrato específico. O Empresarial é sob consulta. A
-          proposta ou checkout informa preço aceito, ciclo, limites e eventual
-          data de renovação.
+          oferta ou contrato específico. O plano Equipe inclui até{" "}
+          {extraProfessional.included} profissionais; cada profissional a mais
+          custa {formatBRL(extraProfessional.monthly)} por mês ou{" "}
+          {formatBRL(extraProfessional.annualTotal)} por ano. A proposta ou
+          checkout informa preço aceito, ciclo, limites e eventual data de
+          renovação.
         </p>
         <p>
           Toda barbearia que cria uma conta nova pelo site recebe um teste

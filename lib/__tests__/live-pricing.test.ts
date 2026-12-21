@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PLANS, findPlan } from "@/data/pricing-data";
+import { EQUIPE_EXTRA_PROFESSIONAL, PLANS, findPlan } from "@/data/pricing-data";
 
 vi.mock("@/lib/server-environment", () => ({
   resolveConvexUrl: vi.fn(() => "https://example-123.convex.cloud"),
@@ -72,7 +72,7 @@ describe("parsePublicPlanPrices", () => {
     });
     expect(solo.features).toEqual(findPlan(PLANS, "solo").features);
     expect(findPlan(result.plans, "equipe").promotion).toBeUndefined();
-    expect(result.plans.map((plan) => plan.id)).toEqual(["solo", "equipe", "empresarial"]);
+    expect(result.plans.map((plan) => plan.id)).toEqual(["solo", "equipe"]);
     expect(result.announcement).toEqual({ soloMonthly: 197, equipePromotion: null });
   });
 
@@ -95,6 +95,52 @@ describe("parsePublicPlanPrices", () => {
       soloMonthly: 99,
       equipePromotion: { monthly: 549, label: "Promoção de lançamento" },
     });
+  });
+
+  it("reads the Equipe extra barber price when the app sends it", () => {
+    const withExtra = [
+      productionDecember[0],
+      {
+        ...productionDecember[1],
+        extraProfessional: { includedProfessionals: 4, monthlyCents: 8900, yearlyCents: 89000 },
+      },
+    ];
+    const result = parsePublicPlanPrices(withExtra)!;
+    expect(findPlan(result.plans, "equipe").extraProfessional).toEqual({ included: 4, monthly: 89, annualTotal: 890 });
+    expect(findPlan(result.plans, "solo").extraProfessional).toBeUndefined();
+    expect(result.announcement?.soloMonthly).toBe(99);
+  });
+
+  it("keeps the static extra barber price when the field is absent", () => {
+    const result = parsePublicPlanPrices(productionDecember)!;
+    expect(findPlan(result.plans, "equipe").extraProfessional).toEqual(EQUIPE_EXTRA_PROFESSIONAL);
+    expect(EQUIPE_EXTRA_PROFESSIONAL).toEqual({ included: 3, monthly: 99, annualTotal: 990 });
+  });
+
+  it.each([
+    ["not an object", 9900],
+    ["null", null],
+    ["string price", { includedProfessionals: 3, monthlyCents: "9900", yearlyCents: 99000 }],
+    ["fractional reais", { includedProfessionals: 3, monthlyCents: 9950, yearlyCents: 99000 }],
+    ["zero price", { includedProfessionals: 3, monthlyCents: 0, yearlyCents: 99000 }],
+    ["negative annual price", { includedProfessionals: 3, monthlyCents: 9900, yearlyCents: -99000 }],
+    ["missing annual price", { includedProfessionals: 3, monthlyCents: 9900 }],
+    ["zero included", { includedProfessionals: 0, monthlyCents: 9900, yearlyCents: 99000 }],
+    ["fractional included", { includedProfessionals: 2.5, monthlyCents: 9900, yearlyCents: 99000 }],
+  ])("ignores a malformed extra barber price (%s) and keeps the rest live", (_name, extraProfessional) => {
+    const result = parsePublicPlanPrices([productionDecember[0], { ...productionDecember[1], extraProfessional }]);
+    expect(result).not.toBeNull();
+    const equipe = findPlan(result!.plans, "equipe");
+    expect(equipe.monthly).toBe(549);
+    expect(equipe.extraProfessional).toEqual(EQUIPE_EXTRA_PROFESSIONAL);
+  });
+
+  it("does not give Solo an extra barber price even if the app sends one", () => {
+    const soloWithExtra = [
+      { ...productionDecember[0], extraProfessional: { includedProfessionals: 1, monthlyCents: 9900, yearlyCents: 99000 } },
+      productionDecember[1],
+    ];
+    expect(findPlan(parsePublicPlanPrices(soloWithExtra)!.plans, "solo").extraProfessional).toBeUndefined();
   });
 
   it("ignores a promotion that is not cheaper than the catalogue", () => {

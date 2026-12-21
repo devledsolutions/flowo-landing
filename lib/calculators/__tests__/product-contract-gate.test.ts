@@ -13,11 +13,14 @@ const files = [
 ];
 let workdir: string | undefined;
 
-function runGate(mutate?: (source: string) => string): { ok: boolean; output: string } {
+function runGate(
+  mutate?: (source: string) => string,
+  file = "lib/calculators/plan-recommendation.ts",
+): { ok: boolean; output: string } {
   workdir = mkdtempSync(join(tmpdir(), "flowo-contract-"));
-  for (const file of files) cpSync(join(root, file), join(workdir, file), { recursive: true });
+  for (const source of files) cpSync(join(root, source), join(workdir, source), { recursive: true });
   if (mutate) {
-    const target = join(workdir, "lib/calculators/plan-recommendation.ts");
+    const target = join(workdir, file);
     writeFileSync(target, mutate(readFileSync(target, "utf8")));
   }
   try {
@@ -45,7 +48,7 @@ describe("product contract gate for the plan recommendation", () => {
 
   it("fails when the Equipe limit drifts from the contract", () => {
     const result = runGate((source) =>
-      source.replace("export const EQUIPE_MAX_PROFESSIONALS = 3;", "export const EQUIPE_MAX_PROFESSIONALS = 6;"),
+      source.replace("export const EQUIPE_INCLUDED_PROFESSIONALS = 3;", "export const EQUIPE_INCLUDED_PROFESSIONALS = 6;"),
     );
     expect(result.ok).toBe(false);
     expect(result.output).toContain("Equipe professional limit drifted");
@@ -57,5 +60,23 @@ describe("product contract gate for the plan recommendation", () => {
     );
     expect(result.ok).toBe(false);
     expect(result.output).toContain("Solo professional limit drifted");
+  });
+
+  it("fails when the extra barber fallback drifts from the contract", () => {
+    const result = runGate(
+      (source) => source.replace("  included: 3,\n  monthly: 99,", "  included: 3,\n  monthly: 89,"),
+      "data/pricing-data.ts",
+    );
+    expect(result.ok).toBe(false);
+    expect(result.output).toContain("Equipe extra barber fallback drifted: monthly: 99,");
+  });
+
+  it("fails when the Empresarial plan comes back to the pricing data", () => {
+    const result = runGate(
+      (source) => source.replace("export type PlanId = 'solo' | 'equipe'", "export type PlanId = 'solo' | 'equipe' | 'empresarial'"),
+      "data/pricing-data.ts",
+    );
+    expect(result.ok).toBe(false);
+    expect(result.output).toContain("the Empresarial plan must stay out of pricing data");
   });
 });

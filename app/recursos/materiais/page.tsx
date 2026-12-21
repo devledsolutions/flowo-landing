@@ -72,7 +72,7 @@ const freeTools = [
   },
   {
     title: "Qual plano combina",
-    description: "Escolha um ponto de partida entre Solo, Equipe e Empresarial.",
+    description: "Escolha um ponto de partida entre Solo e Equipe.",
     href: "/qual-plano-flowo",
     icon: Compass,
     cta: "Escolher plano",

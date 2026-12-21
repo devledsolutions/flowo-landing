@@ -66,7 +66,7 @@ export default function AverageTicketGuidePage() {
               {
                 label: "Números",
                 value: "Receita por serviço",
-                description: "Nos planos Equipe e Empresarial. O ticket médio você calcula com a conta abaixo.",
+                description: "No plano Equipe. O ticket médio você calcula com a conta abaixo.",
               },
               {
                 label: "Limite de hoje",

@@ -1,14 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Building2,
   Check,
   User,
   Users,
   type LucideIcon,
 } from "lucide-react";
 import { ListPrice } from "@/components/pricing/list-price";
-import { findPlan, formatBRL, hasPublishedPrice, PLANS, type Plan, type PlanId } from "@/data/pricing-data";
+import { findPlan, formatBRL, planFeatures, PLANS, type Plan, type PlanId } from "@/data/pricing-data";
 
 interface Scenario {
   planId: PlanId;
@@ -36,14 +35,7 @@ const scenarios: readonly Scenario[] = [
     icon: Users,
     name: "Barbearia com equipe",
     blurb:
-      "Cada barbeiro com a própria agenda. O cliente escolhe o profissional no chat e ninguém marca em cima de ninguém.",
-  },
-  {
-    planId: "empresarial",
-    icon: Building2,
-    name: "Rede de barbearias",
-    blurb:
-      "Várias unidades no mesmo padrão de atendimento, com relatórios para acompanhar o todo.",
+      "Cada barbeiro com a própria agenda. O cliente escolhe o profissional no chat e ninguém marca em cima de ninguém. Passou de três barbeiros? Cada um a mais entra na mesma agenda.",
   },
 ];
 
@@ -56,12 +48,12 @@ export default function IndustryExamples({ plans = PLANS }: { plans?: readonly P
             Para todo tamanho de barbearia
           </h2>
           <p className="mt-4 max-w-measure text-lead text-muted-ink">
-            Do barbeiro solo à rede com várias unidades, o plano acompanha o
+            Do barbeiro solo à barbearia com equipe grande, o plano acompanha o
             tamanho da sua operação.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mt-12 grid max-w-4xl gap-5 md:grid-cols-2">
           {scenarios.map((scenario) => {
             const plan = findPlan(plans, scenario.planId);
             const highlighted = Boolean(plan.isPopular);
@@ -87,7 +79,7 @@ export default function IndustryExamples({ plans = PLANS }: { plans?: readonly P
                 </p>
 
                 <ul className="mt-6 space-y-2.5 border-t border-line pt-6">
-                  {plan.features.slice(0, 4).map((feature) => (
+                  {planFeatures(plan).slice(0, 4).map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5">
                       <Check
                         aria-hidden="true"
@@ -104,19 +96,13 @@ export default function IndustryExamples({ plans = PLANS }: { plans?: readonly P
                 <p className="mt-auto pt-7 text-label text-muted-ink">
                   Plano {plan.name} ·{" "}
                   <span className="font-semibold tabular-nums text-ink">
-                    {hasPublishedPrice(plan) ? (
+                    {plan.promotion && (
                       <>
-                        {plan.promotion && (
-                          <>
-                            <ListPrice amount={plan.promotion.list.monthly} className="font-normal" />{" "}
-                            <span className="sr-only">preço promocional </span>
-                          </>
-                        )}
-                        {`${formatBRL(plan.monthly)}/mês`}
+                        <ListPrice amount={plan.promotion.list.monthly} className="font-normal" />{" "}
+                        <span className="sr-only">preço promocional </span>
                       </>
-                    ) : (
-                      plan.consultationLabel
                     )}
+                    {`${formatBRL(plan.monthly)}/mês`}
                   </span>
                 </p>
               </article>

@@ -1,15 +1,17 @@
 import {
   PLANS,
-  hasPublishedPrice,
+  type ExtraProfessionalPrice,
   type Plan,
   type PublishedPricePlan,
 } from "@/data/pricing-data";
 import { resolveConvexUrl } from "@/lib/server-environment";
 
 /**
- * Live Solo/Equipe prices from the app backend. Only prices and the promotion
- * come from the API; features and copy stay in data/pricing-data.ts, which is
- * also the fallback whenever the call fails or returns an unexpected shape.
+ * Live Solo/Equipe prices from the app backend. Only prices, the promotion and
+ * the Equipe extra barber price come from the API; features and copy stay in
+ * data/pricing-data.ts, which is also the fallback whenever the call fails or
+ * returns an unexpected shape. The extra barber price is optional: when it is
+ * absent or malformed, the static price applies and the rest still goes live.
  */
 
 export const LIVE_PRICING_REVALIDATE_SECONDS = 60;
@@ -37,6 +39,7 @@ interface ParsedTier {
   listMonthly: number;
   listAnnualTotal: number;
   promotion: { label: string; placesLeft: number | null } | null;
+  extraProfessional: ExtraProfessionalPrice | null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -47,6 +50,16 @@ function wholeReaisFromCents(value: unknown): number | null {
   if (typeof value !== "number" || !Number.isSafeInteger(value)) return null;
   if (value <= 0 || value % 100 !== 0) return null;
   return value / 100;
+}
+
+function parseExtraProfessional(raw: unknown): ExtraProfessionalPrice | null {
+  if (!isRecord(raw)) return null;
+  const included = raw.includedProfessionals;
+  if (typeof included !== "number" || !Number.isSafeInteger(included) || included <= 0) return null;
+  const monthly = wholeReaisFromCents(raw.monthlyCents);
+  const annualTotal = wholeReaisFromCents(raw.yearlyCents);
+  if (monthly === null || annualTotal === null) return null;
+  return { included, monthly, annualTotal };
 }
 
 function parseTier(raw: unknown): ParsedTier | null {
@@ -73,7 +86,8 @@ function parseTier(raw: unknown): ParsedTier | null {
     if (!label || label.length > MAX_LABEL_LENGTH || !placesValid) return null;
     promotion = { label, placesLeft: typeof placesLeft === "number" ? placesLeft : null };
   }
-  return { plan, monthly, annualTotal, listMonthly, listAnnualTotal, promotion };
+  const extraProfessional = plan === "equipe" ? parseExtraProfessional(raw.extraProfessional) : null;
+  return { plan, monthly, annualTotal, listMonthly, listAnnualTotal, promotion, extraProfessional };
 }
 
 function mergePlan(base: PublishedPricePlan, tier: ParsedTier): PublishedPricePlan {
@@ -83,6 +97,9 @@ function mergePlan(base: PublishedPricePlan, tier: ParsedTier): PublishedPricePl
     annualTotal: tier.annualTotal,
     annualPerMonth: Math.round(tier.annualTotal / 12),
   };
+  if (base.extraProfessional && tier.extraProfessional) {
+    merged.extraProfessional = tier.extraProfessional;
+  }
   const discounted = tier.promotion !== null && tier.monthly < tier.listMonthly;
   if (tier.promotion && discounted) {
     merged.promotion = {
@@ -99,10 +116,9 @@ function mergePlan(base: PublishedPricePlan, tier: ParsedTier): PublishedPricePl
 }
 
 function buildAnnouncement(plans: readonly Plan[]): PricingAnnouncement | null {
-  const published = plans.filter(hasPublishedPrice);
-  const solo = published.find((plan) => plan.id === "solo");
+  const solo = plans.find((plan) => plan.id === "solo");
   if (!solo) return null;
-  const equipe = published.find((plan) => plan.id === "equipe");
+  const equipe = plans.find((plan) => plan.id === "equipe");
   return {
     soloMonthly: solo.monthly,
     equipePromotion: equipe?.promotion ? { monthly: equipe.monthly, label: equipe.promotion.label } : null,
@@ -119,10 +135,7 @@ export function parsePublicPlanPrices(raw: unknown): LivePricing | null {
   const equipe = parsed.filter((tier) => tier.plan === "equipe");
   if (solo.length !== 1 || equipe.length !== 1) return null;
 
-  const plans = PLANS.map((plan) => {
-    if (!hasPublishedPrice(plan)) return plan;
-    return mergePlan(plan, plan.id === "solo" ? solo[0] : equipe[0]);
-  });
+  const plans = PLANS.map((plan) => mergePlan(plan, plan.id === "solo" ? solo[0] : equipe[0]));
   return { plans, announcement: buildAnnouncement(plans) };
 }
 

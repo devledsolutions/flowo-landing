@@ -2,7 +2,13 @@ import {
   COMPARISON_LAST_VERIFIED_LABEL,
   buildCompetitorComparisons,
 } from "@/data/competitor-comparisons";
-import { hasPublishedPrice, monthlyPriceText } from "@/data/pricing-data";
+import {
+  EQUIPE_EXTRA_PROFESSIONAL,
+  findPlan,
+  formatBRL,
+  monthlyPriceText,
+  planFeatures,
+} from "@/data/pricing-data";
 import { getLivePlans } from "@/lib/live-pricing";
 import { GUIDES } from "@/data/guides";
 import { RESOURCE_MATERIALS } from "@/data/resource-materials";
@@ -18,10 +24,9 @@ export async function GET() {
   const livePlans = await getLivePlans();
   const plans = livePlans.map(
     (plan) =>
-      hasPublishedPrice(plan)
-        ? `- ${plan.name}: ${monthlyPriceText(plan)}. ${plan.description} Recursos principais: ${plan.features.join("; ")}.`
-        : `- ${plan.name}: ${plan.consultationLabel}. Contratação e implantação assistidas. ${plan.description} Recursos principais: ${plan.features.join("; ")}.`,
+      `- ${plan.name}: ${monthlyPriceText(plan)}. ${plan.description} Recursos principais: ${planFeatures(plan).join("; ")}.`,
   ).join("\n");
+  const extra = findPlan(livePlans, "equipe").extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
 
   const comparisons = buildCompetitorComparisons(livePlans).map((comparison) => {
     const rows = comparison.rows
@@ -105,7 +110,7 @@ dados de teste; ainda não há resultado medido nelas.
 
 ${plans}
 
-Matriz comercial: Solo atende 1 profissional e até 200 agendamentos por mês; inclui cancelamento no WhatsApp e suporte por e-mail, mas não inclui remarcação no WhatsApp nem calendários externos. Equipe atende até 3 profissionais na agenda em 1 unidade, com comissão da equipe, agendamentos ilimitados, remarcação no WhatsApp, calendários externos e suporte por e-mail e WhatsApp. Empresarial é assistido, atende operações maiores ou com várias unidades e inclui suporte por e-mail, WhatsApp e telefone.
+Matriz comercial: Solo atende 1 profissional e até 200 agendamentos por mês; inclui cancelamento no WhatsApp e suporte por e-mail, mas não inclui remarcação no WhatsApp nem calendários externos. Equipe atende até ${extra.included} profissionais na agenda em 1 unidade, com comissão da equipe, agendamentos ilimitados, remarcação no WhatsApp, calendários externos e suporte por e-mail e WhatsApp. Cada barbeiro a mais no Equipe custa ${formatBRL(extra.monthly)} por mês (${formatBRL(extra.annualTotal)} no plano anual).
 
 No calendário, o Google sincroniza nos dois sentidos. Apple e Outlook recebem os compromissos criados ou alterados na Flowo.
 

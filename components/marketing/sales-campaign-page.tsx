@@ -32,7 +32,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { PLANS, findPlan, formatBRL, hasPublishedPrice, type Plan } from "@/data/pricing-data";
+import { PLANS, findPlan, formatBRL, planFeatures, type Plan } from "@/data/pricing-data";
 import { ListPrice } from "@/components/pricing/list-price";
 import { INSTITUTIONAL_FILM } from "@/lib/institutional-film";
 
@@ -535,14 +535,14 @@ export function SalesCampaignPage({ plans = PLANS }: { plans?: readonly Plan[] }
                 Planos transparentes
               </p>
               <h2 className="mt-4 text-h2 font-semibold tracking-[-0.025em] text-ink-strong">
-                Escolha pelo tamanho da equipe e da barbearia.
+                Escolha pelo tamanho da equipe.
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-lead text-muted-ink">
-                A recepção com IA no WhatsApp faz parte dos três planos.
+                A recepção com IA no WhatsApp faz parte dos dois planos.
               </p>
             </div>
 
-            <div className="mx-auto mt-12 grid max-w-6xl overflow-hidden rounded-xl border border-line bg-surface md:grid-cols-3">
+            <div className="mx-auto mt-12 grid max-w-4xl overflow-hidden rounded-xl border border-line bg-surface md:grid-cols-2">
               {plans.map((plan) => (
                 <article
                   key={plan.id}
@@ -561,7 +561,7 @@ export function SalesCampaignPage({ plans = PLANS }: { plans?: readonly Plan[] }
                     )}
                   </div>
                   <p className="mt-7 flex flex-wrap items-baseline gap-x-1.5 text-ink">
-                    {hasPublishedPrice(plan) && plan.promotion && (
+                    {plan.promotion && (
                       <span className="basis-full text-sm font-normal">
                         <ListPrice amount={plan.promotion.list.monthly} />{" "}
                         <span className="text-ink">{plan.promotion.label}</span>
@@ -569,19 +569,15 @@ export function SalesCampaignPage({ plans = PLANS }: { plans?: readonly Plan[] }
                       </span>
                     )}
                     <span className="text-[clamp(2.35rem,4vw,3.35rem)] font-semibold leading-none tracking-[-0.045em]">
-                      {hasPublishedPrice(plan)
-                        ? formatBRL(plan.monthly)
-                        : plan.consultationLabel}
+                      {formatBRL(plan.monthly)}
                     </span>
-                    {hasPublishedPrice(plan) ? (
-                      <span className="text-label text-muted-ink">/mês</span>
-                    ) : null}
+                    <span className="text-label text-muted-ink">/mês</span>
                   </p>
                   <p className="mt-5 text-sm leading-relaxed text-muted-ink">
                     {plan.description}
                   </p>
                   <ul className="mt-6 divide-y divide-line border-y border-line">
-                    {plan.features.slice(0, 4).map((feature) => (
+                    {planFeatures(plan).slice(0, 4).map((feature) => (
                       <li key={feature} className="py-3 text-sm text-ink">
                         {feature}
                       </li>

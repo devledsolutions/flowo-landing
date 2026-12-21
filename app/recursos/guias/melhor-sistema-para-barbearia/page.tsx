@@ -196,7 +196,8 @@ export default async function BestBarbershopSystemGuidePage() {
               </GuideCallout>
               <p>
                 A Flowo publica os planos Solo {soloPrice} e Equipe {equipePrice} por
-                mês. O Empresarial é sob consulta. Não há fidelidade. Toda barbearia nova testa
+                mês. O Equipe inclui até 3 profissionais e cobra cada barbeiro a mais. Não há
+                fidelidade. Toda barbearia nova testa
                 14 dias grátis, sem cartão, e nada é cobrado no fim. Os 14 dias começam quando o
                 WhatsApp é ligado. O atendimento no WhatsApp está incluído. Pagamentos pela Flowo são
                 opcionais e acontecem depois do corte. As páginas comparativas registram os
