@@ -55,8 +55,8 @@ export default function TeamScheduleGuidePage() {
             items={[
               {
                 label: "Planos",
-                value: "Equipe e Empresarial",
-                description: "Mais de um barbeiro ativo pede um plano de equipe.",
+                value: "Equipe",
+                description: "Mais de um barbeiro ativo pede o Equipe. Ele inclui 3 e cobra cada barbeiro a mais.",
               },
               {
                 label: "Onde configurar",

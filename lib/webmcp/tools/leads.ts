@@ -164,7 +164,7 @@ export function createFalarComVendas(getDeps: () => LeadToolDeps) {
   return defineTool({
     name: "falar_com_vendas",
     title: "Pedir contato da equipe comercial da Flowo",
-    description: `Envia o contato da pessoa para a equipe comercial da Flowo, que responde pelo WhatsApp informado. Use só quando a pessoa pedir para falar com a Flowo, ver uma demonstração ou contratar o Empresarial. Antes de chamar, mostre à pessoa este texto e peça que ela confirme: "${SALES_CONSENT_TEXT}" Envie consentimento=true somente se ela aceitou. ${PAGE_CONFIRMATION} Esta ferramenta não inscreve ninguém em mensagens de marketing.`,
+    description: `Envia o contato da pessoa para a equipe comercial da Flowo, que responde pelo WhatsApp informado. Use só quando a pessoa pedir para falar com a Flowo, ver uma demonstração ou tiver mais de uma unidade. Antes de chamar, mostre à pessoa este texto e peça que ela confirme: "${SALES_CONSENT_TEXT}" Envie consentimento=true somente se ela aceitou. ${PAGE_CONFIRMATION} Esta ferramenta não inscreve ninguém em mensagens de marketing.`,
     input: z.object({
       nome: nameField.describe("Nome de quem pede o contato."),
       whatsapp: z

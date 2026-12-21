@@ -7,19 +7,19 @@ import { FeaturedResource } from "@/components/pricing/featured-resource";
 import { PricingCTA } from "@/components/pricing/pricing-cta";
 import { OptionalCapabilities } from "@/components/pricing/optional-capabilities";
 import {
+  EQUIPE_EXTRA_PROFESSIONAL,
+  extraProfessionalAddOn,
   featuredResources,
   findPlan,
   formatBRL,
-  hasPublishedPrice,
   PRICING,
   type Plan,
-  type PublishedPricePlan,
 } from "@/data/pricing-data";
 import { getLivePlans } from "@/lib/live-pricing";
 import type { Metadata } from "next";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
-function metaPrice(plan: PublishedPricePlan): string {
+function metaPrice(plan: Plan): string {
   return plan.promotion
     ? `de ${formatBRL(plan.promotion.list.monthly)} por ${formatBRL(plan.monthly)}`
     : formatBRL(plan.monthly);
@@ -29,9 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const plans = await getLivePlans();
   const solo = findPlan(plans, "solo");
   const equipe = findPlan(plans, "equipe");
+  const extra = equipe.extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
   return buildMetadata({
     title: "Planos e Preços para Barbearias",
-    description: `Planos para barbearias: Solo ${metaPrice(solo)}/mês, Equipe ${metaPrice(equipe)}/mês e Empresarial sob consulta. Teste 14 dias grátis, sem cartão. A Flowo atende no WhatsApp e marca na agenda. Sem fidelidade.`,
+    description: `Planos para barbearias: Solo ${metaPrice(solo)}/mês e Equipe ${metaPrice(equipe)}/mês, com até ${extra.included} profissionais e ${formatBRL(extra.monthly)}/mês por barbeiro a mais. Teste 14 dias grátis, sem cartão. Sem fidelidade.`,
     path: "/precos",
   });
 }
@@ -44,7 +45,7 @@ function buildPricingJsonLd(plans: readonly Plan[]) {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: "pt-BR",
-    offers: plans.filter(hasPublishedPrice).map((plan) => ({
+    offers: plans.map((plan) => ({
       "@type": "Offer",
       name: `Plano ${plan.name}`,
       price: String(plan.monthly),
@@ -52,6 +53,7 @@ function buildPricingJsonLd(plans: readonly Plan[]) {
       priceValidUntil: PRICING.priceValidUntil,
       availability: "https://schema.org/InStock",
       url: absoluteUrl("/precos"),
+      ...extraProfessionalAddOn(plan),
     })),
   };
 }

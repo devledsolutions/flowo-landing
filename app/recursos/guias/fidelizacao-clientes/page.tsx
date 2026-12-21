@@ -60,7 +60,7 @@ export default function CustomerLoyaltyGuidePage() {
               },
               {
                 label: "Clientes sumidos",
-                value: "Lista nos planos Equipe e Empresarial",
+                value: "Lista no plano Equipe",
                 description: "A Flowo mostra quem tem histórico e está há mais tempo sem voltar. O Solo vê só o total.",
               },
               {
@@ -114,7 +114,7 @@ export default function CustomerLoyaltyGuidePage() {
 
             <GuideSection id="historico" icon={Users} title="Use o histórico e os clientes sumidos">
               <p>
-                Em Clientes e em Métricas, os planos Equipe e Empresarial mostram quem está há
+                Em Clientes e em Métricas, o plano Equipe mostra quem está há
                 mais tempo sem voltar. Use como ponto de partida, não como sentença.
               </p>
               <GuideCards

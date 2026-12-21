@@ -7,13 +7,14 @@ import {
 } from "@/data/competitor-comparisons";
 import { buildFaqItems } from "@/data/faq-items";
 import { getWebMcpPlans } from "../live-plans";
-import { featureComparison } from "@/data/feature-comparison";
+import { buildFeatureComparison } from "@/data/feature-comparison";
 import { GUIDES } from "@/data/guides";
 import {
   ANNUAL_DISCOUNT_LABEL,
   CURRENCY,
+  extraProfessionalText,
   formatBRL,
-  hasPublishedPrice,
+  planFeatures,
   PRICE_VALID_UNTIL,
   type Plan,
   type PlanId,
@@ -32,7 +33,6 @@ export function agentSignupUrl(plan: "solo" | "equipe", cycle: "monthly" | "year
 const CYCLE_FROM_PT = { mensal: "monthly", anual: "yearly" } as const;
 
 export function planPriceText(plan: Plan, ciclo?: "mensal" | "anual"): string {
-  if (!hasPublishedPrice(plan)) return plan.consultationLabel;
   const promo = plan.promotion;
   if (ciclo === "anual") {
     const list = promo ? ` (preço normal ${formatBRL(promo.list.annualPerMonth)}/mês, ${formatBRL(promo.list.annualTotal)} por ano)` : "";
@@ -43,8 +43,8 @@ export function planPriceText(plan: Plan, ciclo?: "mensal" | "anual"): string {
   return `${formatBRL(plan.monthly)}/mês${monthlyList} ou ${formatBRL(plan.annualTotal)} por ano no plano anual`;
 }
 
-function comparisonFor(planId: PlanId) {
-  return Object.entries(featureComparison).flatMap(([categoria, items]) =>
+function comparisonFor(plans: readonly Plan[], planId: PlanId) {
+  return Object.entries(buildFeatureComparison(plans)).flatMap(([categoria, items]) =>
     items.map((item) => {
       const value = item[planId];
       return {
@@ -63,12 +63,12 @@ export const verPlanos = defineTool({
   name: "ver_planos",
   title: "Ver planos e preços da Flowo",
   description:
-    "Mostra os planos da Flowo (Solo, Equipe e Empresarial), com preços em reais para contratação pelo site, o que cada plano inclui e até quando os preços valem. O link de contratação abre o cadastro, que começa com 14 dias grátis e sem cartão. Use para preço, teste grátis, limite de profissionais ou diferença entre planos. O Empresarial não tem preço público: ofereça falar_com_vendas.",
+    "Mostra os planos da Flowo (Solo e Equipe), com preços em reais para contratação pelo site, o que cada plano inclui e até quando os preços valem. O Equipe inclui até 3 profissionais e cobra cada barbeiro a mais à parte; o valor está em barbeiro_adicional. O link de contratação abre o cadastro, que começa com 14 dias grátis e sem cartão. Use para preço, teste grátis, limite de profissionais ou diferença entre planos.",
   input: z.object({
     plano: z
-      .enum(["solo", "equipe", "empresarial"], { error: "Use solo, equipe ou empresarial." })
+      .enum(["solo", "equipe"], { error: "Use solo ou equipe." })
       .optional()
-      .describe("Filtra um plano. Sem este campo, mostra os três."),
+      .describe("Filtra um plano. Sem este campo, mostra os dois."),
     ciclo: z
       .enum(["mensal", "anual"], { error: "Use mensal ou anual." })
       .optional()
@@ -77,22 +77,27 @@ export const verPlanos = defineTool({
   annotations: { readOnlyHint: true },
   run: ({ plano, ciclo }) => {
     const cycle = ciclo ? CYCLE_FROM_PT[ciclo] : undefined;
-    const planos = getWebMcpPlans().filter((plan) => !plano || plan.id === plano).map((plan) => ({
+    const plans = getWebMcpPlans();
+    const planos = plans.filter((plan) => !plano || plan.id === plano).map((plan) => ({
       id: plan.id,
       nome: plan.name,
       para_quem: plan.description,
-      preco: hasPublishedPrice(plan)
-        ? { mensal: plan.monthly, anual_total: plan.annualTotal, anual_por_mes: plan.annualPerMonth }
-        : null,
+      preco: { mensal: plan.monthly, anual_total: plan.annualTotal, anual_por_mes: plan.annualPerMonth },
       preco_texto: planPriceText(plan, ciclo),
-      contratacao: hasPublishedPrice(plan) ? "pelo site" : "com a equipe Flowo",
-      inclui: [...plan.features],
-      comparativo: comparisonFor(plan.id),
-      link_para_contratar: hasPublishedPrice(plan)
-        ? agentSignupUrl(plan.id, cycle, `ver_planos_${plan.id}`)
+      barbeiro_adicional: plan.extraProfessional
+        ? {
+            profissionais_incluidos: plan.extraProfessional.included,
+            mensal: plan.extraProfessional.monthly,
+            anual_total: plan.extraProfessional.annualTotal,
+            texto: extraProfessionalText(plan, cycle),
+          }
         : null,
+      contratacao: "pelo site",
+      inclui: planFeatures(plan, cycle),
+      comparativo: comparisonFor(plans, plan.id),
+      link_para_contratar: agentSignupUrl(plan.id, cycle, `ver_planos_${plan.id}`),
     }));
-    const trial = buildFaqItems(getWebMcpPlans()).find((item) => item.question === TRIAL_QUESTION)?.answer;
+    const trial = buildFaqItems(plans).find((item) => item.question === TRIAL_QUESTION)?.answer;
     const today = new Date().toISOString().slice(0, 10);
     return {
       dados: {

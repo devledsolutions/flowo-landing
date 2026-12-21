@@ -9,7 +9,14 @@ import { WhatsAppChat, type ChatMessage } from "@/components/home/whatsapp-chat"
 import { CommercialCta, RelatedSolutions } from "@/components/marketing/commercial-page";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { findPlan, hasPublishedPrice, monthlyPricePhrase, type Plan } from "@/data/pricing-data";
+import {
+  EQUIPE_EXTRA_PROFESSIONAL,
+  extraProfessionalAddOn,
+  findPlan,
+  formatBRL,
+  monthlyPricePhrase,
+  type Plan,
+} from "@/data/pricing-data";
 import { getLivePlans } from "@/lib/live-pricing";
 import {
   InstitutionalFilm,
@@ -89,7 +96,7 @@ const capabilityGroups = [
     items: [
       "dias, turnos, folgas e serviços por barbeiro",
       "uma agenda só, sempre atualizada",
-      "planos para barbeiro solo, equipe e várias unidades",
+      "planos para o barbeiro solo e para a barbearia com equipe",
     ],
   },
   {
@@ -118,7 +125,9 @@ const fitCases = [
 
 function buildFaqItems(plans: readonly Plan[]) {
   const soloPrice = monthlyPricePhrase(findPlan(plans, "solo"));
-  const equipePrice = monthlyPricePhrase(findPlan(plans, "equipe"));
+  const equipe = findPlan(plans, "equipe");
+  const equipePrice = monthlyPricePhrase(equipe);
+  const extra = equipe.extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
   return [
   {
     question: "O Flowo é só uma agenda online?",
@@ -153,7 +162,7 @@ function buildFaqItems(plans: readonly Plan[]) {
   {
     question: "Quanto custa?",
     answer:
-      `Os planos mensais são Solo ${soloPrice} e Equipe ${equipePrice}. O Empresarial é sob consulta. Sem fidelidade. Toda barbearia nova testa 14 dias grátis, sem cartão. Os 14 dias começam quando você liga o WhatsApp, e nada é cobrado no fim.`,
+      `Os planos mensais são Solo ${soloPrice} e Equipe ${equipePrice}, com até ${extra.included} profissionais. Cada barbeiro a mais no Equipe custa ${formatBRL(extra.monthly)} por mês. Sem fidelidade. Toda barbearia nova testa 14 dias grátis, sem cartão. Os 14 dias começam quando você liga o WhatsApp, e nada é cobrado no fim.`,
   },
 ] as const;
 }
@@ -179,12 +188,13 @@ function buildStructuredData(plans: readonly Plan[], faqItems: ReturnType<typeof
       operatingSystem: "Web",
       url: absoluteUrl(PATH),
       featureList: capabilityGroups.flatMap((group) => group.items),
-      offers: plans.filter(hasPublishedPrice).map((plan) => ({
+      offers: plans.map((plan) => ({
         "@type": "Offer",
         name: `Plano ${plan.name}`,
         price: plan.monthly,
         priceCurrency: "BRL",
         url: absoluteUrl("/precos"),
+        ...extraProfessionalAddOn(plan),
       })),
     },
     {

@@ -151,7 +151,7 @@ export const COMPETITIVE_ENTRIES: readonly CompetitiveEntry[] = [
     declared:
       "Marketplace de beleza mais o painel Booksy Biz, publicado a R$ 99,99 por mês com todos os recursos e R$ 20 por agenda adicional.",
     whereFlowoDiffers:
-      "A Flowo publica IA no WhatsApp que atende, agenda e confirma nos três planos. O Booksy Biz não publica bot nem IA no WhatsApp.",
+      "A Flowo publica IA no WhatsApp que atende, agenda e confirma nos dois planos. O Booksy Biz não publica bot nem IA no WhatsApp.",
     sourceNote:
       "Preço, cobrança por agenda adicional e ausência de fidelidade lidos na página oficial do Booksy Biz em português.",
     sources: [
@@ -177,7 +177,7 @@ export const COMPETITIVE_ENTRIES: readonly CompetitiveEntry[] = [
     declared:
       "Agenda e gestão para beleza com marketplace, publicada em português a R$ 39,95 por mês no plano autônomo e R$ 26,95 por colaborador no plano de equipe.",
     whereFlowoDiffers:
-      "A Flowo publica IA no WhatsApp que atende, agenda e confirma nos três planos. A Fresha não publica bot nem IA no WhatsApp.",
+      "A Flowo publica IA no WhatsApp que atende, agenda e confirma nos dois planos. A Fresha não publica bot nem IA no WhatsApp.",
     sourceNote:
       "Preços em reais e a cobrança por colaborador foram lidos na página oficial de valores em português.",
     sources: [

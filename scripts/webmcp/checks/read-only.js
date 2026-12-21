@@ -15,10 +15,11 @@
   const expect = (condition, message) => { if (!condition) problems.push(message); };
 
   const plans = await run("ver_planos", {});
-  expect(plans && plans.planos.length === 3, "ver_planos: three plans");
-  expect(plans && plans.planos.find((p) => p.id === "solo").preco.mensal === 379, "ver_planos: Solo 379");
-  expect(plans && plans.planos.find((p) => p.id === "equipe").preco.mensal === 789, "ver_planos: Equipe 789");
-  expect(plans && plans.planos.find((p) => p.id === "empresarial").preco === null, "ver_planos: Empresarial without price");
+  expect(plans && plans.planos.map((p) => p.id).join() === "solo,equipe", "ver_planos: Solo and Equipe only");
+  expect(plans && plans.planos.find((p) => p.id === "solo").preco.mensal === 99, "ver_planos: Solo 99");
+  const equipe = plans && plans.planos.find((p) => p.id === "equipe");
+  expect(equipe && equipe.preco.mensal > 0 && equipe.link_para_contratar, "ver_planos: Equipe price and signup link");
+  expect(equipe && equipe.barbeiro_adicional && equipe.barbeiro_adicional.profissionais_incluidos === 3 && equipe.barbeiro_adicional.mensal > 0, "ver_planos: Equipe extra barber");
   const yearly = await run("ver_planos", { plano: "equipe", ciclo: "anual" });
   expect(yearly && yearly.planos[0].link_para_contratar.includes("plan=equipe&cycle=yearly"), "ver_planos: yearly link");
   const faq = await run("buscar_perguntas_frequentes", { busca: "tem fidelidade?" });
@@ -39,8 +40,10 @@
   expect(ret && ret.data_retorno_estimada === "2026-10-04" && ret.data_para_revisar_contato === "2026-10-01", "retorno: golden");
   const plan = await run("recomendar_plano", { profissionais: 3, unidades: 1 });
   expect(plan && plan.plano === "equipe", "recomendar: equipe");
-  const enterprise = await run("recomendar_plano", { profissionais: 3, unidades: 2 });
-  expect(enterprise && enterprise.plano === "empresarial" && enterprise.proximo_passo.ferramenta === "falar_com_vendas", "recomendar: empresarial");
+  const bigTeam = await run("recomendar_plano", { profissionais: 5, unidades: 1 });
+  expect(bigTeam && bigTeam.plano === "equipe" && bigTeam.barbeiros_a_mais === 2 && bigTeam.proximo_passo.tipo === "link", "recomendar: big team on Equipe");
+  const units = await run("recomendar_plano", { profissionais: 3, unidades: 2 });
+  expect(units && units.plano === "equipe" && units.outras_unidades, "recomendar: more units on Equipe");
   const management = await run("diagnosticar_gestao", {
     whatsapp_interrompe_atendimento: true, horarios_diferentes_por_profissional: true, fechamento_em_lugares_diferentes: true,
     tem_rotina_de_retorno: true, equipe_sabe_quem_assume: true,
@@ -51,5 +54,6 @@
 
   const serialized = JSON.stringify(results);
   if (/\b1\.?578|157800|15780|\b449\b|\b929\b|44900|92900/.test(serialized)) problems.push("internal or app-store price leaked");
+  if (/empresarial/i.test(serialized)) problems.push("withdrawn Empresarial plan leaked");
   return { ok: problems.length === 0, calls: Object.keys(results).length, problems };
 })()

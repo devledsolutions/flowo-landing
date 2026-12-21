@@ -1,10 +1,20 @@
 import { FAQItem } from "@/types/faq"
-import { annualPriceText, findPlan, monthlyPricePhrase, PLANS, type Plan } from "@/data/pricing-data"
+import {
+  annualPriceText,
+  EQUIPE_EXTRA_PROFESSIONAL,
+  findPlan,
+  formatBRL,
+  monthlyPricePhrase,
+  PLANS,
+  type Plan,
+} from "@/data/pricing-data"
 
 /** FAQ with the prices a new customer pays now; defaults to the static catalogue. */
 export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   const solo = findPlan(plans, "solo")
   const equipe = findPlan(plans, "equipe")
+  const extra = equipe.extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL
+  const extraPrice = `${formatBRL(extra.monthly)} por mês (${formatBRL(extra.annualTotal)} no plano anual)`
   return [
   {
     question: "Como funciona o agendamento pelo WhatsApp?",
@@ -23,7 +33,7 @@ export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   },
   {
     question: "O Flowo sincroniza com meu Google Calendar?",
-    answer: "Nos planos Equipe e Empresarial, você pode conectar Google Calendar, Apple Calendar e Microsoft Outlook. O Google permite sincronização nos dois sentidos; Apple e Outlook recebem os compromissos criados ou alterados na Flowo.",
+    answer: "No plano Equipe, você pode conectar Google Calendar, Apple Calendar e Microsoft Outlook. O Google permite sincronização nos dois sentidos; Apple e Outlook recebem os compromissos criados ou alterados na Flowo.",
     category: "Calendário"
   },
   {
@@ -33,12 +43,12 @@ export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   },
   {
     question: "Serve para barbeiro solo ou só para barbearias grandes?",
-    answer: "Serve para os dois. O Solo atende um profissional. O Equipe organiza até três profissionais na agenda em uma unidade, com horários individuais e comissão. O Empresarial é contratado com a equipe Flowo para operações maiores ou com várias unidades.",
+    answer: `Serve para os dois. O Solo atende um profissional. O Equipe organiza até ${extra.included} profissionais na agenda em uma unidade, com horários individuais e comissão. Se a equipe for maior, cada barbeiro a mais custa ${extraPrice}.`,
     category: "Planos"
   },
   {
     question: "Quanto custa o Flowo?",
-    answer: `São três planos: Solo ${monthlyPricePhrase(solo)}/mês, Equipe ${monthlyPricePhrase(equipe)}/mês e Empresarial sob consulta, com proposta e implantação acompanhadas. No plano anual você leva 2 meses grátis (o Solo, por exemplo, sai por ${annualPriceText(solo)}/ano). Sem fidelidade.`,
+    answer: `São dois planos: Solo ${monthlyPricePhrase(solo)}/mês, para um profissional, e Equipe ${monthlyPricePhrase(equipe)}/mês, com até ${extra.included} profissionais. Cada barbeiro a mais no Equipe custa ${extraPrice}. No plano anual você leva 2 meses grátis (o Solo, por exemplo, sai por ${annualPriceText(solo)}/ano). Sem fidelidade.`,
     category: "Planos"
   },
   {
@@ -48,7 +58,7 @@ export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   },
   {
     question: "Como os lembretes reduzem as faltas?",
-    answer: "O sistema envia lembretes antes do horário, direto no WhatsApp do cliente. Ele pode confirmar ou cancelar respondendo à mensagem; nos planos Equipe e Empresarial, também pode pedir remarcação. A falta de resposta não cancela nem libera o horário automaticamente.",
+    answer: "O sistema envia lembretes antes do horário, direto no WhatsApp do cliente. Ele pode confirmar ou cancelar respondendo à mensagem; no plano Equipe, também pode pedir remarcação. A falta de resposta não cancela nem libera o horário automaticamente.",
     category: "Lembretes"
   },
   {
@@ -58,12 +68,12 @@ export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   },
   {
     question: "Consigo gerenciar vários barbeiros na mesma agenda?",
-    answer: "Sim, nos planos Equipe e Empresarial. Cada profissional pode ter horários, folgas, serviços, duração e preços próprios. A Flowo consulta a disponibilidade correta antes de oferecer um horário. A conexão com calendários pessoais também está disponível nesses planos.",
+    answer: `Sim, no plano Equipe, com até ${extra.included} profissionais incluídos e ${formatBRL(extra.monthly)} por mês para cada barbeiro a mais. Cada profissional pode ter horários, folgas, serviços, duração e preços próprios. A Flowo consulta a disponibilidade correta antes de oferecer um horário. A conexão com calendários pessoais também está disponível nesse plano.`,
     category: "Equipe"
   },
   {
     question: "Posso integrar o Flowo com outros sistemas?",
-    answer: "Equipe e Empresarial podem conectar Google Calendar, Apple Calendar e Microsoft Outlook. Pagamentos integrados podem ser ativados separadamente; dinheiro e maquininha própria continuam válidos. Para outra integração, fale com a equipe e confirme o que está disponível para a sua operação.",
+    answer: "O Equipe pode conectar Google Calendar, Apple Calendar e Microsoft Outlook. Pagamentos integrados podem ser ativados separadamente; dinheiro e maquininha própria continuam válidos. Para outra integração, fale com a equipe e confirme o que está disponível para a sua operação.",
     category: "Integrações"
   },
   {
@@ -78,7 +88,7 @@ export function buildFaqItems(plans: readonly Plan[] = PLANS): FAQItem[] {
   },
   {
     question: "E se eu precisar de ajuda? Tem suporte?",
-    answer: "Sim. O Solo inclui suporte por e-mail. O Equipe inclui e-mail e WhatsApp. O Empresarial inclui e-mail, WhatsApp e telefone, além de implantação acompanhada.",
+    answer: "Sim. O Solo inclui suporte por e-mail. O Equipe inclui e-mail e WhatsApp.",
     category: "Suporte"
   }
   ]

@@ -1,4 +1,4 @@
-import { hasPublishedPrice, PLANS, PRICING, type Plan } from "@/data/pricing-data";
+import { extraProfessionalAddOn, PLANS, PRICING, type Plan } from "@/data/pricing-data";
 import { buildFaqItems, buildHomeFaqItems } from "@/data/faq-items";
 import { LEGAL_ENTITY } from "@/lib/legal-identity";
 import {
@@ -18,7 +18,7 @@ import { WHATSAPP_NUMBER_E164 } from "@/components/cta-links";
  */
 export default function SchemaMarkup({ plans = PLANS }: { plans?: readonly Plan[] }) {
   const homeFaqItems = buildHomeFaqItems(buildFaqItems(plans));
-  const offers = plans.filter(hasPublishedPrice).map((plan) => ({
+  const offers = plans.map((plan) => ({
     "@type": "Offer",
     name: `Plano ${plan.name}`,
     price: String(plan.monthly),
@@ -26,6 +26,7 @@ export default function SchemaMarkup({ plans = PLANS }: { plans?: readonly Plan[
     priceValidUntil: PRICING.priceValidUntil,
     availability: "https://schema.org/InStock",
     url: absoluteUrl("/precos"),
+    ...extraProfessionalAddOn(plan),
   }));
 
   const softwareApplicationSchema = {
@@ -41,7 +42,7 @@ export default function SchemaMarkup({ plans = PLANS }: { plans?: readonly Plan[
       "Agendamento pelo WhatsApp com IA",
       "Lembretes e confirmação automática",
       "Gestão de múltiplos barbeiros",
-      "Calendários externos nos planos Equipe e Empresarial",
+      "Calendários externos no plano Equipe",
       "Histórico de clientes",
       "Comandas com registro da forma de recebimento",
       "Relatórios de faturamento",

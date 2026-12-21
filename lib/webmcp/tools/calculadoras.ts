@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { findPlan, formatBRL } from "@/data/pricing-data";
+import { EQUIPE_EXTRA_PROFESSIONAL, findPlan, formatBRL } from "@/data/pricing-data";
 import { getWebMcpPlans } from "../live-plans";
 import { SITE_URL } from "@/lib/seo";
 import {
@@ -20,6 +20,8 @@ import {
   type ManagementQuestionId,
 } from "@/lib/calculators/management-diagnostic";
 import {
+  EQUIPE_MAX_UNITS,
+  extraProfessionalsFor,
   PLAN_NAMES,
   PLAN_PRIORITIES,
   PLAN_RECOMMENDATION_NOTE,
@@ -258,7 +260,7 @@ export const recomendarPlano = defineTool({
   name: "recomendar_plano",
   title: "Recomendar o plano da Flowo",
   description:
-    "Recomenda Solo, Equipe ou Empresarial pelo número de profissionais e de unidades, com a mesma regra do cadastro da Flowo. Devolve o motivo, o preço e o próximo passo: um link de contratação, ou falar_com_vendas no Empresarial.",
+    "Recomenda Solo ou Equipe pelo número de profissionais e de unidades. O Equipe inclui até 3 profissionais e cobra cada barbeiro a mais à parte. Devolve o motivo, o preço, os barbeiros a mais com o valor e o link de contratação, que começa com 14 dias grátis.",
   input: z.object({
     profissionais: numberIn(PROFESSIONALS_LIMITS.min, PROFESSIONALS_LIMITS.max, { int: true })
       .describe("Profissionais que atendem clientes com horário marcado."),
@@ -273,27 +275,31 @@ export const recomendarPlano = defineTool({
   annotations: CALCULATOR,
   run: ({ profissionais, unidades, prioridade }) => {
     const plan = recommendPlan(profissionais, unidades);
-    const proximoPasso =
-      plan === "empresarial"
-        ? {
-            tipo: "ferramenta",
-            ferramenta: "falar_com_vendas",
-            explicacao: "O Empresarial é contratado com a equipe Flowo. Se a pessoa quiser, use falar_com_vendas.",
-          }
-        : {
-            tipo: "link",
-            url: agentSignupUrl(plan, undefined, "recomendar_plano"),
-            explicacao: "Abre o cadastro com o plano indicado já marcado. O cadastro começa com 14 dias grátis, sem cartão. A pessoa só paga se quiser continuar depois do teste.",
-          };
+    const livePlan = findPlan(getWebMcpPlans(), plan);
+    const extraPrice = livePlan.extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
+    const extras = plan === "equipe" ? extraProfessionalsFor(profissionais) : 0;
     return {
       dados: {
         plano: plan,
         nome: PLAN_NAMES[plan],
         resumo: PLAN_SUMMARIES[plan],
         motivo: planRecommendationReason(profissionais, unidades),
-        preco_texto: planPriceText(findPlan(getWebMcpPlans(), plan)),
+        preco_texto: planPriceText(livePlan),
+        ...(extras > 0
+          ? {
+              barbeiros_a_mais: extras,
+              barbeiros_a_mais_texto: `${extras} x ${formatBRL(extraPrice.monthly)}/mês = ${formatBRL(extras * extraPrice.monthly)}/mês, além do plano`,
+            }
+          : {}),
+        ...(unidades > EQUIPE_MAX_UNITS
+          ? { outras_unidades: "Cada plano cobre 1 unidade. Para incluir as outras, ofereça falar_com_vendas." }
+          : {}),
         ...(prioridade ? { prioridade: PLAN_PRIORITIES[prioridade].label } : {}),
-        proximo_passo: proximoPasso,
+        proximo_passo: {
+          tipo: "link",
+          url: agentSignupUrl(plan, undefined, "recomendar_plano"),
+          explicacao: "Abre o cadastro com o plano indicado já marcado. O cadastro começa com 14 dias grátis, sem cartão. A pessoa só paga se quiser continuar depois do teste.",
+        },
         observacao: PLAN_RECOMMENDATION_NOTE,
       },
       fonte: `${SITE_URL}/qual-plano-flowo`,

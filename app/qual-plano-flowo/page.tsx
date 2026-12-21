@@ -6,11 +6,11 @@ import { buildMetadata } from "@/lib/seo";
 
 const PATH = "/qual-plano-flowo";
 const TITLE = "Qual Plano da Flowo Combina com a sua Barbearia?";
-const DESCRIPTION = "Responda três perguntas e veja por onde começar entre Solo, Equipe e Empresarial, com as diferenças explicadas sem enrolação.";
+const DESCRIPTION = "Responda três perguntas e veja por onde começar entre Solo e Equipe, com as diferenças explicadas sem enrolação.";
 const faqs = [
   { question: "A recomendação já é uma contratação?", answer: "Não. Ela só aponta um ponto de partida. Você ainda pode comparar os planos, falar com a gente e escolher o que faz sentido para a sua barbearia." },
   { question: "E se meus barbeiros tiverem horários diferentes?", answer: "O plano é só o primeiro passo. Os dias, turnos e folgas de cada barbeiro são configurados na implantação e podem ser ajustados depois." },
-  { question: "Posso começar sozinho e crescer depois?", answer: "Sim. O Solo é para quem trabalha sozinho. Quando a equipe crescer, você passa para o Equipe e a agenda de todos fica no mesmo lugar." },
+  { question: "Posso começar sozinho e crescer depois?", answer: "Sim. O Solo é para quem trabalha sozinho. Quando a equipe crescer, você passa para o Equipe e a agenda de todos fica no mesmo lugar. O Equipe inclui até 3 profissionais; cada barbeiro a mais é cobrado à parte." },
 ];
 export const metadata: Metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, absoluteTitle: true });
 
@@ -25,7 +25,7 @@ export default function PlanSelectorPage() {
         kicker: "Escolha guiada para a rotina da barbearia",
         title: <>O plano certo começa pelo jeito que vocês trabalham.</>,
         lead: "Responda três perguntas sobre equipe, unidades e prioridade. A recomendação aparece na hora, sem cadastro.",
-        trust: ["Solo, Equipe ou Empresarial", "Sem cartão para descobrir", "Preços claros antes do cadastro"],
+        trust: ["Solo ou Equipe", "Sem cartão para descobrir", "Preços claros antes do cadastro"],
         tool: <PlanSelector />,
         problemLabel: "Preço sem contexto vira comparação rasa.",
         problemTitle: "O plano precisa caber na rotina, não só na tabela.",
@@ -35,7 +35,7 @@ export default function PlanSelectorPage() {
         sectionCopy: "Veja o que cada plano resolve. Fale com a gente se tiver uma exceção, mais de uma unidade ou uma regra própria.",
         steps: [
           { title: "Conte quem atende", copy: "Só quem vai usar a agenda de verdade, não quem só aparece no quadro." },
-          { title: "Conte as unidades", copy: "Uma unidade é um endereço com atendimento. Mais de uma unidade já pede o Empresarial." },
+          { title: "Conte as unidades", copy: "Uma unidade é um endereço com atendimento. Cada plano cobre uma unidade; com mais de uma, fale com a gente." },
           { title: "Escolha a primeira dor", copy: "Agenda, equipe ou caixa? Uma prioridade por vez ajuda a começar sem configurar demais." },
           { title: "Veja os detalhes", copy: "Compare o plano recomendado com os outros e tire dúvidas antes de contratar." },
         ],

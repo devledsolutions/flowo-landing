@@ -32,10 +32,13 @@ describe("pricing card signup link", () => {
     expect(link?.searchParams.get("utm_content")).toBe(`pricing_card_${planId}`);
   });
 
-  it("Empresarial never links to signup", () => {
-    const markup = renderToStaticMarkup(<PricingCard plan={getPlan("empresarial")} cycle="yearly" />);
-    expect(signupLinks(markup)).toEqual([]);
-    expect(markup).toContain("Falar com um especialista");
+  it("no card sends visitors to sales", () => {
+    for (const planId of ["solo", "equipe"] as const) {
+      const markup = renderToStaticMarkup(<PricingCard plan={getPlan(planId)} cycle="monthly" />);
+      expect(signupLinks(markup)).toHaveLength(1);
+      expect(markup).not.toContain("Falar com um especialista");
+      expect(markup).not.toContain("Empresarial");
+    }
   });
 });
 
@@ -45,6 +48,12 @@ describe("plan selector", () => {
     expect(markup).toContain("Quantos profissionais atendem na agenda?");
     expect(markup).toContain("Quantas unidades a barbearia tem?");
     expect(markup).not.toContain("Como chegam as mensagens?");
+  });
+
+  it("never offers a sales contact instead of a plan", () => {
+    const markup = renderToStaticMarkup(<PlanSelector />);
+    expect(markup).not.toContain("Empresarial");
+    expect(markup).not.toContain("Falar com um especialista");
   });
 
   it("starts signup with the recommended plan and keeps 'Ver detalhes' on /precos", () => {

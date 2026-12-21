@@ -140,7 +140,7 @@ const productResources = [
   },
   {
     icon: Users,
-    label: "Empresarial",
+    label: "Equipe",
     title: "Comissões",
     description:
       "Comissão calculada depois da comanda paga. Repasse feito pelo gestor.",
@@ -238,7 +238,7 @@ export default function ResourcesPage() {
             name: "Qual Plano da Flowo Combina",
             path: "/qual-plano-flowo",
             description:
-              "Escolha guiada entre Solo, Equipe e Empresarial.",
+              "Escolha guiada entre Solo e Equipe.",
           },
           {
             name: "Raio-X da Gestão da Barbearia",

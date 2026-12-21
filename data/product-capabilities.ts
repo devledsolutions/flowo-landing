@@ -159,11 +159,11 @@ export const PRODUCT_CAPABILITIES: Record<
     id: "commissions",
     path: "/recursos/comissoes-barbeiros",
     breadcrumb: "Comissões de barbeiros",
-    eyebrow: "Gestão no Equipe e no Empresarial",
+    eyebrow: "Gestão no plano Equipe",
     title: "Comissão calculada. Repasse sob seu controle.",
     description:
       "Depois que o atendimento é pago, o Flowo atualiza o saldo de comissão. O responsável confere os valores e inicia o repasse por PIX.",
-    statusLabel: "Planos Equipe e Empresarial",
+    statusLabel: "Plano Equipe",
     statusDetail:
       "O cálculo depende da configuração da equipe. O repasse não acontece sozinho: o gestor revisa e inicia a transferência.",
     seoTitle: "Comissão de Barbeiros: Cálculo e Repasse por PIX",
@@ -190,7 +190,7 @@ export const PRODUCT_CAPABILITIES: Record<
       },
     ],
     safeguards: [
-      "Disponível nos planos Equipe e Empresarial",
+      "Disponível no plano Equipe",
       "Cálculo ligado a comandas pagas",
       "Saldo separado por profissional",
       "Repasse iniciado pelo gestor",

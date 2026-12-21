@@ -24,10 +24,10 @@ const rows: readonly ShowcaseRow[] = [
     fix: "Agenda individual no mesmo painel. No Equipe, cada profissional pode conectar Google, Apple ou Outlook.",
   },
   {
-    size: "Rede de barbearias",
-    scale: "Várias unidades, um padrão",
-    pain: "Cada unidade com um sistema diferente e nenhuma visão do conjunto.",
-    fix: "Unidades no mesmo padrão de atendimento, com relatórios de faturamento para acompanhar o todo.",
+    size: "Barbearia com equipe grande",
+    scale: "Mais de três barbeiros",
+    pain: "Mais gente marcando por fora, mais conflito de horário e comissão fechada no caderno.",
+    fix: "Continua no Equipe: cada barbeiro a mais entra na mesma agenda, com a comissão calculada na comanda.",
   },
 ];
 

@@ -103,7 +103,7 @@ const teamBenefits = [
     icon: Clock3,
     title: "Menos celular na mão da equipe",
     description:
-      "Marcar, confirmar e cancelar saem da mão da equipe. No Equipe e no Empresarial, o cliente também remarca pelo WhatsApp.",
+      "Marcar, confirmar e cancelar saem da mão da equipe. No Equipe, o cliente também remarca pelo WhatsApp.",
   },
 ] as const;
 
@@ -111,7 +111,7 @@ const faqItems = [
   {
     question: "O cliente pode remarcar pelo WhatsApp?",
     answer:
-      "No Solo, o cliente marca e cancela pelo WhatsApp. No Equipe e no Empresarial, também remarca. Sua equipe remarca pelo painel em qualquer plano.",
+      "No Solo, o cliente marca e cancela pelo WhatsApp. No Equipe, também remarca. Sua equipe remarca pelo painel em qualquer plano.",
   },
   {
     question: "E se o cliente não responder ao lembrete?",

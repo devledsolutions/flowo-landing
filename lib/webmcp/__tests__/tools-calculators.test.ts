@@ -75,13 +75,38 @@ describe("calculator tools (golden inputs)", () => {
     );
   });
 
-  it("recomendar_plano sends multiple units to sales", async () => {
-    const data = okData<{ plano: string; preco_texto: string; proximo_passo: { ferramenta?: string } }>(
+  it("recomendar_plano keeps a big team on Equipe with the extra barbers priced", async () => {
+    const data = okData<{
+      plano: string;
+      motivo: string;
+      barbeiros_a_mais: number;
+      barbeiros_a_mais_texto: string;
+      proximo_passo: { tipo: string; url?: string; ferramenta?: string };
+    }>(await call(recomendarPlano, { profissionais: 5 }));
+    expect(data.plano).toBe("equipe");
+    expect(data.barbeiros_a_mais).toBe(2);
+    expect(data.barbeiros_a_mais_texto.replace(/\u00a0/g, " ")).toBe("2 x R$ 99/mês = R$ 198/mês, além do plano");
+    expect(data.proximo_passo.tipo).toBe("link");
+    expect(new URL(data.proximo_passo.url ?? "").searchParams.get("plan")).toBe("equipe");
+    expect(JSON.stringify(data)).not.toMatch(/empresarial|sob consulta/i);
+  });
+
+  it("recomendar_plano starts multiple units on Equipe and mentions the other units", async () => {
+    const data = okData<{ plano: string; outras_unidades?: string; proximo_passo: { tipo: string; ferramenta?: string } }>(
       await call(recomendarPlano, { profissionais: 3, unidades: 2 }),
     );
-    expect(data.plano).toBe("empresarial");
-    expect(data.preco_texto).toBe("Sob consulta");
-    expect(data.proximo_passo.ferramenta).toBe("falar_com_vendas");
+    expect(data.plano).toBe("equipe");
+    expect(data.proximo_passo.tipo).toBe("link");
+    expect(data.outras_unidades).toContain("falar_com_vendas");
+    expect(JSON.stringify(data)).not.toMatch(/empresarial|sob consulta/i);
+  });
+
+  it("recomendar_plano adds no extra barbers up to three professionals", async () => {
+    const data = okData<{ barbeiros_a_mais?: number; outras_unidades?: string }>(
+      await call(recomendarPlano, { profissionais: 3 }),
+    );
+    expect(data.barbeiros_a_mais).toBeUndefined();
+    expect(data.outras_unidades).toBeUndefined();
   });
 
   it("diagnosticar_gestao counts only real problems", async () => {

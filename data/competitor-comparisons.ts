@@ -1,4 +1,12 @@
-import { findPlan, formatBRL, getPlan, monthlyPricePhrase, PLANS, type Plan } from "./pricing-data";
+import {
+  EQUIPE_EXTRA_PROFESSIONAL,
+  findPlan,
+  formatBRL,
+  getPlan,
+  monthlyPricePhrase,
+  PLANS,
+  type Plan,
+} from "./pricing-data";
 
 /** Catalogue prices, for statements dated at the verification day. */
 const FLOWO_SOLO_PRICE = formatBRL(getPlan("solo").monthly);
@@ -66,6 +74,8 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
   const equipe = findPlan(plans, "equipe");
   const SOLO_BY = monthlyPricePhrase(solo);
   const EQUIPE_BY = monthlyPricePhrase(equipe);
+  const extra = equipe.extraProfessional ?? EQUIPE_EXTRA_PROFESSIONAL;
+  const EXTRA_BARBER = `${formatBRL(extra.monthly)}/mês por barbeiro a mais no Equipe`;
   const SOLO_MONTHLY_NOW = solo.promotion
     ? `${formatBRL(solo.monthly)}/mês (preço normal ${formatBRL(solo.promotion.list.monthly)})`
     : `${formatBRL(solo.monthly)}/mês`;
@@ -85,7 +95,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
     summary:
       "O AppBarber organiza a experiência em um aplicativo para clientes e profissionais, apoiado por um módulo administrativo. O Flowo coloca a recepção com IA dentro do WhatsApp e usa o painel como central de supervisão da operação.",
     flowoFit:
-      "Barbearias que querem atender, agendar e confirmar na conversa do WhatsApp; nos planos Equipe e Empresarial, também remarcar sem exigir um aplicativo do cliente.",
+      "Barbearias que querem atender, agendar e confirmar na conversa do WhatsApp; no plano Equipe, também remarcar sem exigir um aplicativo do cliente.",
     competitorFit:
       "Operações que preferem um aplicativo dedicado para cliente e profissional e valorizam recursos como estoque, programa de fidelidade, pacotes e clube de clientes.",
     honestVerdict:
@@ -136,7 +146,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Planos Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês; Empresarial sob consulta, com contratação assistida e sem fidelidade.`,
+          `Planos Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês, mais ${EXTRA_BARBER}; sem fidelidade.`,
         competitor:
           "R$ 79,90/mês para um profissional no plano mensal e R$ 55,90/mês no anual, com faixas de 2 a 5, 6 a 15 e mais de 15 profissionais. Teste grátis de 30 dias com todas as funcionalidades.",
       },
@@ -251,14 +261,14 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Operação e financeiro",
         flowo:
-          "Agenda, comanda e recebimento opcional conectados; comissão com revisão do gestor no Equipe e no Empresarial.",
+          "Agenda, comanda e recebimento opcional conectados; comissão com revisão do gestor no Equipe.",
         competitor:
           "Portfólio amplo com estoque, clube, fiscal, Belezinha, split e pagamento de profissionais.",
       },
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês, mais ${EXTRA_BARBER}. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
         competitor:
           "R$ 76/mês no anual e R$ 110/mês no mensal para 1 a 2 profissionais, demais faixas sob consulta. Sem taxa de adesão, teste de 5 dias e vários recursos como itens adicionais.",
       },
@@ -396,7 +406,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; IA no WhatsApp incluída e sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês, mais ${EXTRA_BARBER}. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; IA no WhatsApp incluída e sem fidelidade.`,
         competitor:
           "Plano básico gratuito e App Exclusivo a partir de R$ 299/mês. O app com a marca da barbearia leva em média 15 a 30 dias úteis para ser publicado, conforme a aprovação da Apple e do Google.",
       },
@@ -538,7 +548,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; IA no WhatsApp incluída.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês, mais ${EXTRA_BARBER}. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; IA no WhatsApp incluída.`,
         competitor:
           "Plano gratuito, Pro por R$ 59,90/mês, WhatsApp por R$ 99,00/mês e Enterprise por R$ 139,90/mês, todos para 2 profissionais; complementos disponíveis em qualquer plano.",
       },
@@ -609,7 +619,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       { criterion: "Entrada publicada", flowo: `${SOLO_MONTHLY_NOW}`, competitor: "R$ 88,90/mês no anual" },
     ],
     priceSummary:
-      `O Flowo publica três planos a partir de ${SOLO_MONTHLY_NOW}. A Avec publica R$ 88,90/mês no anual e R$ 99,90/mês no mensal para 1 a 2 profissionais; as faixas de 3 a 5, 6 a 10, 11 a 20 e 21 ou mais profissionais ficam sob consulta. Na tabela oficial, WhatsApp integrado, Avec IA, Avec Pay, split e emissão de notas fiscais são recursos adicionais.`,
+      `O Flowo publica dois planos a partir de ${SOLO_MONTHLY_NOW}. A Avec publica R$ 88,90/mês no anual e R$ 99,90/mês no mensal para 1 a 2 profissionais; as faixas de 3 a 5, 6 a 10, 11 a 20 e 21 ou mais profissionais ficam sob consulta. Na tabela oficial, WhatsApp integrado, Avec IA, Avec Pay, split e emissão de notas fiscais são recursos adicionais.`,
     keyDifferences: [
       "A IA de recepção no WhatsApp está incluída nos planos Flowo.",
       "A Avec marca IA, WhatsApp, Avec Pay, split e notas fiscais como recursos adicionais em todas as faixas de plano.",
@@ -633,7 +643,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Pagamentos e comissões",
         flowo:
-          "Pagamento integrado opcional no pós-atendimento; no Empresarial, o gestor revisa e inicia o repasse.",
+          "Pagamento integrado opcional no pós-atendimento; no Equipe, o gestor revisa e inicia o repasse da comissão.",
         competitor:
           "Split automático na maquininha AvecPay e Vale Rápido, em que o próprio profissional antecipa as comissões dele pelo app Avec PRO. Avec Pay e split são recursos adicionais.",
       },
@@ -647,7 +657,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês, mais ${EXTRA_BARBER}. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
         competitor:
           "R$ 88,90/mês no anual e R$ 99,90/mês no mensal para 1 a 2 profissionais; faixas maiores sob consulta e vários recursos vendidos à parte.",
       },
@@ -763,7 +773,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta; IA de recepção incluída.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês, mais ${EXTRA_BARBER}; IA de recepção incluída.`,
         competitor:
           "Essencial por R$ 94,90/mês para até 3 profissionais, Controle por R$ 121,90/mês e Exclusivo por R$ 179,90/mês, os dois com R$ 12,50 por profissional; anual mais barato e módulos cobrados à parte.",
       },
@@ -839,9 +849,9 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       { criterion: "Preço", flowo: `Público, desde ${SOLO_MONTHLY_NOW}`, competitor: "Sob proposta" },
     ],
     priceSummary:
-      `O Flowo publica Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês; o Empresarial é sob consulta. Toda barbearia nova testa 14 dias grátis, sem cartão. O Barva não publica preço em reais: são sete dias de teste e uma proposta montada por profissionais que atendem e módulos escolhidos.`,
+      `O Flowo publica Solo ${SOLO_BY} e Equipe ${EQUIPE_BY} por mês, mais ${EXTRA_BARBER}. Toda barbearia nova testa 14 dias grátis, sem cartão. O Barva não publica preço em reais: são sete dias de teste e uma proposta montada por profissionais que atendem e módulos escolhidos.`,
     keyDifferences: [
-      "A recepção com IA no WhatsApp está incluída nos três planos Flowo.",
+      "A recepção com IA no WhatsApp está incluída nos dois planos Flowo.",
       "No Barva, a gestão completa é obrigatória e as IAs de atendimento e recuperação são módulos opcionais.",
       "O Barva divulga estoque, fornecedores, compras e clube; o Flowo concentra a proposta na recepção, agenda, equipe e fechamento do atendimento.",
       "O Barva monta a proposta contando apenas quem atende cliente. Recepção e administração ficam de fora da conta.",
@@ -857,7 +867,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Agenda e equipe",
         flowo:
-          "A agenda de todos os barbeiros fica em um lugar nos planos com equipe, com até 3 profissionais no Equipe e sem limite no Empresarial.",
+          `A agenda de todos os barbeiros fica em um lugar no Equipe, com até ${extra.included} profissionais incluídos e ${formatBRL(extra.monthly)}/mês por barbeiro a mais.`,
         competitor:
           "A página oficial apresenta horários, serviços, profissionais e encaixes na base de gestão. A consulta de disponibilidade pela conversa aparece na página de WhatsApp.",
       },
@@ -878,7 +888,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta, IA incluída e sem fidelidade. Teste grátis de 14 dias, sem cartão, para toda barbearia nova.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês, mais ${EXTRA_BARBER}; IA incluída e sem fidelidade. Teste grátis de 14 dias, sem cartão, para toda barbearia nova.`,
         competitor:
           "Preço sob proposta, montada pelo número de profissionais que atendem e pelos módulos escolhidos. A gestão-base é obrigatória e as IAs são opcionais.",
       },
@@ -979,7 +989,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Horários da equipe",
         flowo:
-          "A agenda de todos os barbeiros fica em um lugar. O Equipe cobre até 3 profissionais e o Empresarial não tem limite.",
+          `A agenda de todos os barbeiros fica em um lugar. O Equipe inclui até ${extra.included} profissionais e cobra ${formatBRL(extra.monthly)}/mês por barbeiro a mais.`,
         competitor:
           "Cada barbeiro tem coluna, horários e bloqueio individual. A cota é por plano: 1, 3, 8 ou 20 profissionais.",
       },
@@ -1000,7 +1010,7 @@ export function buildCompetitorComparisons(plans: readonly Plan[]): readonly Com
       {
         criterion: "Modelo comercial publicado",
         flowo:
-          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês; Empresarial sob consulta. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
+          `Solo ${SOLO_BY} e Equipe ${EQUIPE_BY}/mês, mais ${EXTRA_BARBER}. Teste grátis de 14 dias, sem cartão, para toda barbearia nova; sem fidelidade.`,
         competitor:
           "Planos de R$ 59, R$ 99, R$ 179 e R$ 299/mês, com desconto de 25% no anual. Cada plano define quantos profissionais, unidades e notificações de WhatsApp entram. Teste de sete dias sem cartão.",
       },
