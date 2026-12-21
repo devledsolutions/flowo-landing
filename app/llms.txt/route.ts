@@ -3,7 +3,7 @@ import {
   COMPARISON_LAST_VERIFIED_LABEL,
   buildCompetitorComparisons,
 } from "@/data/competitor-comparisons";
-import { ANNUAL_DISCOUNT_LABEL, annualPriceText, hasPublishedPrice, monthlyPriceText } from "@/data/pricing-data";
+import { annualNote, annualPriceText, hasPublishedPrice, monthlyPriceText } from "@/data/pricing-data";
 import { getLivePlans } from "@/lib/live-pricing";
 import { RESOURCE_MATERIALS } from "@/data/resource-materials";
 import { INSTITUTIONAL_FILM } from "@/lib/institutional-film";
@@ -20,7 +20,7 @@ export async function GET() {
   const planLines = plans.map(
     (plan) =>
       hasPublishedPrice(plan)
-        ? `- ${plan.name}: ${monthlyPriceText(plan)} (anual ${annualPriceText(plan)}, ${ANNUAL_DISCOUNT_LABEL}). ${plan.description}`
+        ? `- ${plan.name}: ${monthlyPriceText(plan)} (anual ${annualPriceText(plan)}${annualNote(plan)}). ${plan.description}`
         : `- ${plan.name}: ${plan.consultationLabel}. Proposta, cobrança e implantação acompanhadas pela equipe Flowo. ${plan.description}`,
   ).join("\n");
   const guideLines = GUIDES.map(

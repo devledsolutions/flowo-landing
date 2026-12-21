@@ -38,7 +38,11 @@ describe("pricing card with a promotion", () => {
     const markup = renderToStaticMarkup(<PricingCard plan={getPlan("solo")} cycle="monthly" />);
     expect(markup).not.toMatch(/<s[ >]/);
     expect(markup).not.toContain("preço normal");
-    expect(markup).toContain(">379<");
+    expect(markup).toContain(">99<");
+    const annual = nbsp(renderToStaticMarkup(<PricingCard plan={getPlan("solo")} cycle="yearly" />));
+    expect(annual).toContain("R$ 1.970");
+    expect(annual).not.toContain("2 meses grátis");
+    expect(annual).toContain("O mensal custa menos");
   });
 
   it("does not strike the plan that has no promotion", () => {
@@ -66,7 +70,7 @@ describe("other price surfaces", () => {
     expect(answer).toContain("Solo de R$ 379 por R$ 197/mês");
     expect(answer).toContain("Equipe por R$ 789/mês");
     const staticAnswer = nbsp(buildFaqItems(PLANS).find((item) => item.question === "Quanto custa o Flowo?")!.answer);
-    expect(staticAnswer).toContain("Solo por R$ 379/mês");
+    expect(staticAnswer).toContain("Solo por R$ 99/mês");
     const comparison = buildCompetitorComparisons(plans)[0];
     expect(nbsp(JSON.stringify(comparison))).toContain("R$ 197/mês (preço normal R$ 379)");
   });
