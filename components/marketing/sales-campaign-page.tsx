@@ -602,7 +602,7 @@ export function SalesCampaignPage({ plans = PLANS }: { plans?: readonly Plan[] }
               ))}
             </div>
             <p className="mt-6 text-center text-caption text-muted-ink">
-              Mensal ou anual · 2 meses grátis no anual do Equipe · sem fidelidade ·
+              Mensal ou anual · 2 meses grátis no anual · sem fidelidade ·
               14 dias grátis, sem cartão
             </p>
           </div>

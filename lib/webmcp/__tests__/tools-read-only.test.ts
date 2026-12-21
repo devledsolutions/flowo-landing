@@ -30,7 +30,7 @@ describe("ver_planos", () => {
     const prices = data.planos.flatMap((plan) =>
       plan.preco ? [plan.preco.mensal, plan.preco.anual_total, plan.preco.anual_por_mes] : [],
     );
-    expect(prices.sort((a, b) => a - b)).toEqual([99, 164, 658, 789, 1970, 7890]);
+    expect(prices.sort((a, b) => a - b)).toEqual([83, 99, 658, 789, 990, 7890]);
     const empresarial = data.planos.find((plan) => plan.id === "empresarial");
     expect(empresarial?.preco).toBeNull();
     expect(empresarial?.preco_texto).toBe("Sob consulta");
@@ -48,7 +48,7 @@ describe("ver_planos", () => {
     expect(link.searchParams.get("utm_source")).toBe("assistente_ia");
     expect(link.searchParams.get("utm_medium")).toBe("webmcp");
     expect(data.planos[0].preco_texto.replace(/\u00a0/g, " ")).toBe(
-      "R$ 164/mês no plano anual (R$ 1.970 por ano)",
+      "R$ 83/mês no plano anual (R$ 990 por ano)",
     );
   });
 

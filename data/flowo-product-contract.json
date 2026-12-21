@@ -65,7 +65,7 @@
     "solo": {
       "name": "Solo",
       "monthlyPriceCents": 9900,
-      "yearlyPriceCents": 197000,
+      "yearlyPriceCents": 99000,
       "maxProfessionals": 1,
       "marketingMessagesPerMonth": 50
     },

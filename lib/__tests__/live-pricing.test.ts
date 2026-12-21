@@ -17,6 +17,17 @@ const noPromotion = [
   { tier: "pro", name: "Equipe", monthlyCents: 78900, yearlyCents: 789000, listMonthlyCents: 78900, listYearlyCents: 789000, promotion: null },
 ];
 
+const productionDecember = [
+  {
+    tier: "basic", name: "Solo", monthlyCents: 9900, yearlyCents: 99000, listMonthlyCents: 9900, listYearlyCents: 99000,
+    promotion: { label: "Solo mensal", placesLeft: null },
+  },
+  {
+    tier: "pro", name: "Equipe", monthlyCents: 54900, yearlyCents: 549000, listMonthlyCents: 78900, listYearlyCents: 789000,
+    promotion: { label: "Promoção de lançamento", placesLeft: null },
+  },
+];
+
 const soloPromotion = [
   {
     ...noPromotion[0],
@@ -37,7 +48,7 @@ function respondWith(value: unknown, init: { ok?: boolean; status?: string } = {
 describe("parsePublicPlanPrices", () => {
   it("uses the live catalogue over the monthly fallback when the launch ends", () => {
     const result = parsePublicPlanPrices(noPromotion);
-    expect(result?.announcement).toBeNull();
+    expect(result?.announcement).toEqual({ soloMonthly: 379, equipePromotion: null });
     for (const id of ["solo", "equipe"] as const) {
       const live = findPlan(result!.plans, id);
       const base = id === "solo" ? {monthly: 379, annualTotal: 3790, annualPerMonth: 316} : findPlan(PLANS, id);
@@ -62,24 +73,35 @@ describe("parsePublicPlanPrices", () => {
     expect(solo.features).toEqual(findPlan(PLANS, "solo").features);
     expect(findPlan(result.plans, "equipe").promotion).toBeUndefined();
     expect(result.plans.map((plan) => plan.id)).toEqual(["solo", "equipe", "empresarial"]);
-    expect(result.announcement?.label).toBe("Promoção de lançamento");
-    expect(result.announcement?.summary.replaceAll("\u00a0", " ")).toBe("Solo de R$ 379 por R$ 197");
-    expect(result.announcement?.placesLeft).toBe(12);
+    expect(result.announcement).toEqual({ soloMonthly: 197, equipePromotion: null });
   });
 
-  it("omits the places count when the API sends none", () => {
+  it("keeps the places count null when the API sends none", () => {
     const withoutPlaces = [
       { ...soloPromotion[0], promotion: { label: "Lançamento", placesLeft: null } },
       soloPromotion[1],
     ];
-    expect(parsePublicPlanPrices(withoutPlaces)?.announcement?.placesLeft).toBeNull();
+    expect(findPlan(parsePublicPlanPrices(withoutPlaces)!.plans, "solo").promotion?.placesLeft).toBeNull();
+  });
+
+  it("reads the December catalogue: Solo R$ 99 with a ten-payment annual, Equipe on promotion", () => {
+    const result = parsePublicPlanPrices(productionDecember)!;
+    const solo = findPlan(result.plans, "solo");
+    expect([solo.monthly, solo.annualTotal, solo.annualPerMonth]).toEqual([99, 990, 83]);
+    expect(solo.promotion).toBeUndefined();
+    const equipe = findPlan(result.plans, "equipe");
+    expect([equipe.monthly, equipe.annualTotal]).toEqual([549, 5490]);
+    expect(result.announcement).toEqual({
+      soloMonthly: 99,
+      equipePromotion: { monthly: 549, label: "Promoção de lançamento" },
+    });
   });
 
   it("ignores a promotion that is not cheaper than the catalogue", () => {
     const flat = [{ ...noPromotion[0], promotion: { label: "Lançamento", placesLeft: null } }, noPromotion[1]];
     const result = parsePublicPlanPrices(flat)!;
     expect(findPlan(result.plans, "solo").promotion).toBeUndefined();
-    expect(result.announcement).toBeNull();
+    expect(result.announcement).toEqual({ soloMonthly: 379, equipePromotion: null });
   });
 
   it.each([

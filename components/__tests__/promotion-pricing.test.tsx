@@ -40,9 +40,9 @@ describe("pricing card with a promotion", () => {
     expect(markup).not.toContain("preço normal");
     expect(markup).toContain(">99<");
     const annual = nbsp(renderToStaticMarkup(<PricingCard plan={getPlan("solo")} cycle="yearly" />));
-    expect(annual).toContain("R$ 1.970");
-    expect(annual).not.toContain("2 meses grátis");
-    expect(annual).toContain("O mensal custa menos");
+    expect(annual).toContain("R$ 990");
+    expect(annual).toContain("2 meses grátis");
+    expect(annual).not.toContain("O mensal custa menos");
   });
 
   it("does not strike the plan that has no promotion", () => {
@@ -77,15 +77,25 @@ describe("other price surfaces", () => {
 });
 
 describe("announcement bar", () => {
-  it("links to /precos with label, summary and places", () => {
-    const markup = nbsp(renderToStaticMarkup(<PromotionAnnouncementBar announcement={live.announcement!} />));
-    expect(markup).toContain('href="/precos"');
-    expect(markup).toContain("Promoção de lançamento: Solo de R$ 379 por R$ 197 por mês. Restam 7 vagas.");
+  const text = (markup: string) => nbsp(markup.replace(/<[^>]+>/g, ""));
+  const december = { soloMonthly: 99, equipePromotion: { monthly: 549, label: "Promoção de lançamento" } };
+
+  it("shows the Solo price and the trial, and opens the trial sign-up", () => {
+    const markup = renderToStaticMarkup(<PromotionAnnouncementBar announcement={december} />);
+    const href = new URL(markup.match(/href="([^"]+)"/)![1].replaceAll("&amp;", "&"));
+    expect(href.pathname).toBe("/sign-up");
+    expect(href.searchParams.get("utm_campaign")).toBe("announcement_bar");
+    expect(href.searchParams.get("utm_content")).toBe("solo_price_trial");
+    expect(href.searchParams.has("plan")).toBe(false);
+    expect(text(markup)).toContain("Solo a R$ 99 por mês. Teste 14 dias grátis →");
+    expect(text(markup)).toContain(
+      "Solo a R$ 99 por mês e Equipe a R$ 549 na promoção de lançamento. Teste 14 dias grátis, sem cartão →",
+    );
   });
 
-  it("omits the places sentence without a number and uses the singular for one", () => {
-    const base = live.announcement!;
-    expect(nbsp(renderToStaticMarkup(<PromotionAnnouncementBar announcement={{ ...base, placesLeft: null }} />))).not.toContain("vaga");
-    expect(nbsp(renderToStaticMarkup(<PromotionAnnouncementBar announcement={{ ...base, placesLeft: 1 }} />))).toContain("Resta 1 vaga.");
+  it("drops the Equipe clause when Equipe has no promotion", () => {
+    const markup = renderToStaticMarkup(<PromotionAnnouncementBar announcement={{ ...december, equipePromotion: null }} />);
+    expect(text(markup)).toContain("Solo a R$ 99 por mês. Teste 14 dias grátis, sem cartão →");
+    expect(text(markup)).not.toContain("Equipe");
   });
 });

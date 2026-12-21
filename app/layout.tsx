@@ -147,7 +147,7 @@ export default async function RootLayout({
           <style
             dangerouslySetInnerHTML={{
               __html:
-                ":root{--announcement-bar-height:3.5rem}@media(min-width:640px){:root{--announcement-bar-height:2.25rem}}body{padding-top:var(--announcement-bar-height)}",
+                ":root{--announcement-bar-height:2.25rem}body{padding-top:var(--announcement-bar-height)}",
             }}
           />
         )}

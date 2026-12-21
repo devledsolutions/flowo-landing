@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import { buildSignupUrl } from "@/components/cta-links";
+import { formatBRL } from "@/data/pricing-data";
 import type { PricingAnnouncement } from "@/lib/live-pricing";
 
 const HEIGHT_VAR = "--announcement-bar-height";
 
-/** "Restam 12 vagas." / "Resta 1 vaga." Null when the API sends no number. */
-export function placesLeftText(placesLeft: number | null): string | null {
-  if (placesLeft === null || placesLeft <= 0) return null;
-  return placesLeft === 1 ? "Resta 1 vaga." : `Restam ${placesLeft} vagas.`;
+/** "Promoção de lançamento" reads as "na promoção de lançamento" mid-sentence. */
+function inSentence(label: string): string {
+  return label.charAt(0).toLocaleLowerCase("pt-BR") + label.slice(1);
 }
 
 /**
@@ -19,7 +19,8 @@ export function placesLeftText(placesLeft: number | null): string | null {
  */
 export function PromotionAnnouncementBar({ announcement }: { announcement: PricingAnnouncement }) {
   const ref = useRef<HTMLAnchorElement>(null);
-  const places = placesLeftText(announcement.placesLeft);
+  const solo = <strong className="font-bold">{formatBRL(announcement.soloMonthly)}</strong>;
+  const equipe = announcement.equipePromotion;
 
   useEffect(() => {
     const element = ref.current;
@@ -36,16 +37,24 @@ export function PromotionAnnouncementBar({ announcement }: { announcement: Prici
   }, []);
 
   return (
-    <Link
+    <a
       ref={ref}
-      href="/precos"
+      href={buildSignupUrl({ campaign: "announcement_bar", content: "solo_price_trial" })}
       data-promotion-bar="true"
       className="fixed inset-x-0 top-0 z-[60] flex min-h-9 items-center justify-center bg-ink px-4 py-1.5 text-center text-caption font-medium leading-snug text-cream underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cream"
     >
-      <span>
-        {announcement.label}: {announcement.summary} por mês.
-        {places ? ` ${places}` : ""}
+      <span className="sm:hidden">
+        Solo a {solo} por mês. Teste 14 dias grátis <span aria-hidden="true">→</span>
       </span>
-    </Link>
+      <span className="hidden sm:inline">
+        Solo a {solo} por mês
+        {equipe ? (
+          <>
+            {" "}e Equipe a <strong className="font-bold">{formatBRL(equipe.monthly)}</strong> na {inSentence(equipe.label)}
+          </>
+        ) : null}
+        . Teste 14 dias grátis, sem cartão <span aria-hidden="true">→</span>
+      </span>
+    </a>
   );
 }

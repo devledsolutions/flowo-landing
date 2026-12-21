@@ -61,7 +61,7 @@ export interface SalesLedPlan extends BasePlan {
 export type Plan = PublishedPricePlan | SalesLedPlan
 
 export const PRICE_VALID_UNTIL = '2026-12-31'
-export const ANNUAL_DISCOUNT_LABEL = '2 meses grátis no Equipe'
+export const ANNUAL_DISCOUNT_LABEL = '2 meses grátis'
 
 export function annualNote(plan: PublishedPricePlan): string {
   if (plan.annualTotal === 10 * plan.monthly) return ' · 2 meses grátis'
@@ -75,8 +75,8 @@ export const PLANS: readonly Plan[] = [
     name: 'Solo',
     description: 'Para o barbeiro que trabalha sozinho e quer a IA atendendo no WhatsApp.',
     monthly: 99,
-    annualTotal: 1970,
-    annualPerMonth: 164,
+    annualTotal: 990,
+    annualPerMonth: 83,
     features: [
       '1 profissional',
       'Até 200 agendamentos por mês',
