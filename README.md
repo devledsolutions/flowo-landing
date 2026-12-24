@@ -26,7 +26,7 @@ pnpm lint
 pnpm build
 ```
 
-O servidor local abre em <http://localhost:3000>. Use `.env.local` somente para
+O servidor local abre em <http://localhost:3001>. Use `.env.local` somente para
 valores locais e nunca versione credenciais.
 
 ## Publicação
